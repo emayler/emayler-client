@@ -22,7 +22,7 @@ import { useLabels } from '@/hooks/use-labels';
 import { useAgentChat } from '@/lib/local-ai-agent';
 import { X, Expand, Plus } from 'lucide-react';
 import { useParams } from 'react-router';
-import type { Message } from 'ai';
+import type { ChatMessage } from '@/components/ai-chat/chat-parts';
 
 import { useAgent } from '@/lib/local-ai-agent';
 import { useQueryState } from 'nuqs';
@@ -223,7 +223,7 @@ function AISidebarPanel({ className }: AISidebarProps) {
 
   const chatState = useAgentChat({
     getInitialMessages: ({ name }) =>
-      fetchCurrentChatMessages(name === 'general' ? undefined : name) as Promise<Message[]>,
+      fetchCurrentChatMessages(name === 'general' ? undefined : name) as Promise<ChatMessage[]>,
     agent,
     maxSteps: 10,
     // Batch streamed updates; one render per chunk can exceed React's update depth.

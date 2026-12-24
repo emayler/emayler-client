@@ -77,7 +77,7 @@ describe('invitations', () => {
     sent.length = 0;
     await tellGuests('a', before, { ...before }, 'ana@example.com');
     expect(sent).toEqual([]);
-  });
+  }, 30_000); // the first import loads every translation, which can take ten seconds
 
   it('asks other calendar servers not to email the guests as well', () => {
     expect(flat(withGuestsTold(request)).match(/SCHEDULE-AGENT=CLIENT/g)).toHaveLength(2);

@@ -1,7 +1,7 @@
 // Local stand-in for the Cloudflare `agents/react` + `agents/ai-react`
 // transport used by the AI sidebar. AI is disabled in the local client:
 // these hooks return an empty, ready chat state and never open a socket.
-import type { Message } from 'ai';
+import type { ChatMessage } from '@/components/ai-chat/chat-parts';
 
 export interface LocalAgent {
   name?: string;
@@ -20,7 +20,7 @@ export function useAgent(options?: {
 export type LocalAgentChatStatus = 'ready' | 'submitted' | 'streaming' | 'error';
 
 export interface LocalAgentChat {
-  messages: Message[];
+  messages: ChatMessage[];
   append: (
     message: { role: string; content: string },
     options?: unknown,
@@ -29,12 +29,12 @@ export interface LocalAgentChat {
   status: LocalAgentChatStatus;
   stop: () => void;
   reload: () => Promise<string | undefined>;
-  setMessages: (messages: Message[]) => void;
+  setMessages: (messages: ChatMessage[]) => void;
 }
 
 export interface LocalAgentChatOptions {
   agent?: unknown;
-  getInitialMessages?: (args: { name: string }) => Promise<Message[]>;
+  getInitialMessages?: (args: { name: string }) => Promise<ChatMessage[]>;
   maxSteps?: number;
   experimental_throttle?: number;
   body?: Record<string, unknown>;

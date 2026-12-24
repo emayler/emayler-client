@@ -1,16 +1,27 @@
 import { Tools } from '../../types/tools';
-import type { Message } from 'ai';
+/** The shape of one chat message, as the local assistant stores and streams it. */
+type ToolInvocation = { toolCallId: string; toolName: string; args: any } & (
+  | { state: 'partial-call' | 'call' }
+  | { state: 'result'; result: any }
+);
 
-/**
- * Adapter between AI SDK v4 message parts (what `useAgentChat` gives us) and the
- * Orchid chat kit, which was written against v6 `tool-<name>` parts.
- */
+type MessagePart =
+  | { type: 'text'; text: string }
+  | { type: 'reasoning'; reasoning: string }
+  | { type: 'tool-invocation'; toolInvocation: ToolInvocation }
+  | { type: 'source'; source: { sourceType: 'url'; id: string; url: string; title?: string } }
+  | { type: 'step-start' };
 
-export type ChatMessage = Pick<Message, 'id' | 'role' | 'experimental_attachments'> & {
-  parts?: Message['parts'];
+export type ChatMessage = {
+  id: string;
+  role: 'system' | 'user' | 'assistant' | 'data';
+  content?: string;
+  createdAt?: Date;
+  parts?: MessagePart[];
+  experimental_attachments?: { name?: string; contentType?: string; url: string }[];
 };
-export type ChatAttachment = NonNullable<Message['experimental_attachments']>[number];
-export type ChatPart = NonNullable<Message['parts']>[number];
+export type ChatAttachment = NonNullable<ChatMessage['experimental_attachments']>[number];
+export type ChatPart = MessagePart;
 
 export type AIStatus = 'thinking' | 'complete' | 'error';
 

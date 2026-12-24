@@ -70,7 +70,6 @@
     "@types/node": "22.13.8",
     "@types/react": "19.0.10",
     "@types/react-dom": "19.0.4",
-    "ai": "^4.3.9",
     "babel-plugin-react-compiler": "19.1.0-rc.2",
     "isbot": "^5.1.28",
     "oxlint": "1.6.0",
