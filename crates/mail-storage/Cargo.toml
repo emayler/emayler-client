@@ -1,0 +1,18 @@
+[package]
+name = "mail-storage"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "SQLite persistence layer: schema, migrations, repositories, FTS5 maintenance."
+
+[dependencies]
+flate2.workspace = true
+rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+mail-core = { path = "../mail-core" }
+
+[dev-dependencies]
+serde_json.workspace = true
+tempfile = "3"

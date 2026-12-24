@@ -1,0 +1,14 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Least-privilege v1 capabilities for the main window.",
+  "_comment": "Email network I/O happens in Rust (engine crates), not via the Tauri HTTP plugin, so no http, fs, shell or clipboard permissions are granted to the webview in v1.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-toggle-maximize",
+    "core:event:default",
+    "opener:default"
+  ]
+}

@@ -1,0 +1,10 @@
+From: Sender <sender@example.com>
+To: Recipient <recipient@example.com>
+Subject: =?Shift_JIS?B?k/qWe4zqgsyMj5a8?=
+Date: Thu, 10 Dec 2026 12:00:00 +0000
+Message-ID: <shift_jis@example.com>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="Shift_JIS"
+Content-Transfer-Encoding: 8bit
+
+こんにちは、世界！テスト

@@ -1,0 +1,17 @@
+{
+  "bundle": {
+    "macOS": {
+      "signingIdentity": "-",
+      "hardenedRuntime": false
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXkgNkNENTFFQ0M0MEVENTNGMwpSV1R6VSsxQXpCN1ZiRHQrVjEvbjZqQkVaZCtTTWdUdUJLM0lzanJleDJBbEFmVWIyUEQ5MXlCRgo=",
+      "requireSignedVersion": true,
+      "endpoints": [
+        "https://github.com/emayler/emayler-client/releases/latest/download/latest.json"
+      ]
+    }
+  }
+}

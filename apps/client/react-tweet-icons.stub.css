@@ -1,0 +1,3 @@
+/* Stub for react-tweet's icons.module.css in the SSR/prerender build:
+   Node cannot import .css during SPA shell prerendering. The client
+   build keeps the real stylesheet. */

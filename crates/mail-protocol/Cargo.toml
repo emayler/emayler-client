@@ -1,0 +1,42 @@
+[package]
+name = "mail-protocol"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "IMAP and SMTP protocol adapters over async TLS. Provider abstraction lives here."
+
+[features]
+# Enables the GreenMail-backed integration tests (tests/greenmail.rs).
+# Those tests are also #[ignore]d by default; run with:
+#   cargo test -p mail-protocol --features greenmail --test greenmail -- --ignored --nocapture
+greenmail = []
+
+[dependencies]
+# IMAP client (async-imap 0.10): tokio runtime, no bundled TLS connector --
+# Emayler drives rustls itself (implicit TLS + STARTTLS upgrade over tokio-rustls).
+async-imap = { version = "0.10", default-features = false, features = ["runtime-tokio"] }
+# Stream glue for async-imap response streams (try_collect etc.).
+futures = "0.3"
+tokio.workspace = true
+tokio-rustls = "0.26"
+rustls = { version = "0.23", features = ["aws-lc-rs"] }
+webpki-roots = "0.26"
+# MIME parsing (Stalwart mail-parser). MIME building is hand-rolled in mime.rs
+# (mirrors upstream outgoing-mime.ts; dependency-light, see notes there).
+mail-parser = { version = "0.11", features = ["full_encoding"] }
+lettre = { version = "0.11", default-features = false, features = ["builder", "tokio1", "tokio1-rustls-tls", "smtp-transport"] }
+base64 = "0.22"
+chrono = { version = "0.4", default-features = false, features = ["serde", "clock"] }
+regex = "1"
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+mail-core = { path = "../mail-core" }
+url = "2"
+# Used ONLY for server autodiscovery (Thunderbird autoconfig, MS autodiscover,
+# Cloudflare DoH for MX/SRV) -- rustls-only, short timeouts.
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
+# async-trait for the object-safe MailProvider trait (dyn dispatch).
+async-trait = "0.1"
+# NFKD normalization for keyword slugification (keywords.ts parity).
+unicode-normalization = "0.1"

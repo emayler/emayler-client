@@ -1,0 +1,38 @@
+[package]
+name = "mail-security"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Credential storage, HTML sanitization policy, TLS policy, attachment safety."
+
+[dependencies]
+argon2 = "0.5"
+chacha20poly1305 = "0.10"
+zeroize = "1"
+tempfile = "3"
+fs2 = "0.4"
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+# ammonia 0.4.0 was yanked from crates.io; use the current 4.x line.
+ammonia = "4"
+# deterministic keeps scraper attribute order stable (indexmap-backed).
+scraper = { version = "0.20", features = ["deterministic"] }
+ego-tree = "0.6"
+once_cell = "1"
+tracing.workspace = true
+
+# OS keychain backends, target-gated so each platform compiles with only its
+# native store (feature names verified against keyring 3.x on docs.rs).
+[target.'cfg(target_os = "macos")'.dependencies]
+keyring = { version = "3", features = ["apple-native"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+keyring = { version = "3", features = ["windows-native"] }
+windows-sys = { version = "0.61", features = ["Win32_Security_Cryptography", "Win32_Foundation"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+keyring = { version = "3", features = ["sync-secret-service"] }
+
+[dev-dependencies]
+serde_json.workspace = true

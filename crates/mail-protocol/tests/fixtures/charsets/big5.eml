@@ -1,0 +1,10 @@
+From: Sender <sender@example.com>
+To: Recipient <recipient@example.com>
+Subject: =?Big5?B?wWPF6aSkpOWlRKau?=
+Date: Thu, 10 Dec 2026 12:00:00 +0000
+Message-ID: <big5@example.com>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="Big5"
+Content-Transfer-Encoding: 8bit
+
+你好，世界！這是 Big5 編碼的內文。

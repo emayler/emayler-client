@@ -1,0 +1,52 @@
+import {
+  CircleCheck,
+  ExclamationCircle2,
+  ExclamationTriangle,
+  InfoCircle,
+} from '@/components/icons/icons';
+import { Toaster as SonnerToaster } from 'sonner';
+import { Loader2 } from 'lucide-react';
+import { m } from '@/paraglide/messages';
+
+// Shared by every toast button. `shrink-0` + `whitespace-nowrap` keep the label on a
+// single line so the toast's text content wraps instead of the button.
+const toastButton =
+  'inline-flex h-7 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-md! border px-2.5 text-xs! font-medium dark:border-none bg-neutral-control! dark:bg-neutral-control! text-black! dark:text-white! pointer-events-auto cursor-pointer';
+
+const Toaster = () => {
+  return (
+    <SonnerToaster
+      position="bottom-right"
+      style={{ zIndex: 'var(--z-toast)' }}
+      visibleToasts={3}
+      containerAriaLabel={m['common.toasts.notifications']()}
+      icons={{
+        success: <CircleCheck className="h-4.5 w-4.5 border-none fill-status-success" />,
+        error: <ExclamationCircle2 className="h-4.5 w-4.5 fill-status-error" />,
+        warning: <ExclamationTriangle className="h-4.5 w-4.5 fill-status-warning" />,
+        info: <InfoCircle className="h-4.5 w-4.5 fill-status-info" />,
+        loading: <Loader2 className="stroke-muted-foreground h-[17px] w-[17px] animate-spin" />,
+      }}
+      toastOptions={{
+        unstyled: true,
+        classNames: {
+          title: 'title text-black! dark:text-white! text-sm leading-snug',
+          description: 'text-black! dark:text-white! text-xs leading-snug',
+          toast: 'p-1',
+          actionButton: `${toastButton} mr-1.5`,
+          cancelButton: toastButton,
+          closeButton: toastButton,
+          loading: 'pl-3 -mr-3 loading',
+          loader: 'pl-3 loader -mr-3',
+          icon: 'pl-3 icon mr-2 shrink-0',
+          // min-w-0 lets long titles/descriptions wrap rather than push the action button.
+          content: 'flex min-w-0 flex-1 flex-col gap-0.5 p-1.5 pl-2',
+          default:
+            'w-96 p-1.5 bg-white dark:bg-surface-toast rounded-xl inline-flex items-center gap-2 overflow-visible border dark:border-none',
+        },
+      }}
+    />
+  );
+};
+
+export default Toaster;

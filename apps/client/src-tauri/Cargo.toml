@@ -1,0 +1,60 @@
+[package]
+name = "emayl-client"
+version = "0.1.0"
+edition = "2021"
+default-run = "emayl-client"
+
+[lib]
+name = "emayl_client_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "^2", features = [] }
+
+[dependencies]
+keyring = "3"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+base64 = "0.22"
+ring = "0.17"
+uuid = { version = "1", features = ["v4"] }
+tauri = { version = "^2", features = ["macos-private-api"] }
+tauri-plugin-opener = "^2"
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+tracing = "0.1"
+futures = "0.3"
+tracing-appender = "0.2"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+mail-core = { path = "../../../crates/mail-core" }
+mail-storage = { path = "../../../crates/mail-storage" }
+mail-security = { path = "../../../crates/mail-security" }
+mail-protocol = { path = "../../../crates/mail-protocol" }
+mail-sync = { path = "../../../crates/mail-sync" }
+mail-search = { path = "../../../crates/mail-search" }
+
+# macOS-only: NSVisualEffectView frost behind the transparent webview
+# (sidebar material) + native printing (offscreen WKWebView +
+# NSPrintOperation). Versions match the objc2 0.3 / window-vibrancy
+# 0.8.1 already pulled into Cargo.lock transitively via tauri/wry.
+[target.'cfg(target_os = "macos")'.dependencies]
+window-vibrancy = "0.8.1"
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", features = ["NSString", "NSError"] }
+objc2-core-foundation = "0.3"
+objc2-app-kit = { version = "0.3", features = ["NSPrintOperation", "NSPrintInfo", "NSWindow", "NSView", "NSResponder"] }
+objc2-web-kit = { version = "0.3", features = ["WKWebView", "WKWebViewConfiguration", "WKPreferences", "WKWebpagePreferences", "WKNavigation", "WKNavigationDelegate", "objc2-app-kit"] }
+tauri-plugin-updater = "2"
+
+[target.'cfg(not(target_os = "macos"))'.dependencies]
+tempfile = "3"
+
+[dev-dependencies]
+tempfile = "3"
+rusqlite.workspace = true
+
+[features]
+# Dev-only: plaintext IMAP/SMTP against local test servers (GreenMail).
+# Never enabled in release builds (docs/SECURITY_MODEL.md T4).
+dev-greenmail = ["mail-sync/greenmail", "mail-protocol/greenmail"]

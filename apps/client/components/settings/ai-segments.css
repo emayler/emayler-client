@@ -1,0 +1,100 @@
+.ai-segments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 12px;
+  background: rgb(0 0 0 / 0.055);
+  font-size: 14px;
+  font-weight: 500;
+}
+.dark .ai-segments {
+  background: rgb(0 0 0 / 0.28);
+}
+.ai-segments label {
+  position: relative;
+  flex: 1 0 auto;
+  cursor: pointer;
+}
+.ai-segments input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: inherit;
+  margin: 0;
+}
+.ai-segments span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 4px 10px;
+  line-height: 1.3;
+  text-align: center;
+  border-radius: 9px;
+  color: var(--muted-foreground);
+  transition:
+    background-color var(--motion-duration-fast),
+    color var(--motion-duration-fast),
+    box-shadow var(--motion-duration-fast);
+}
+.ai-segments label:hover span {
+  color: inherit;
+  background: rgb(127 127 127 / 0.1);
+}
+.ai-segments input:checked + span {
+  background: var(--mail-accent, #006ffe);
+  color: white;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+.ai-segments input:focus-visible + span {
+  outline: 2px solid var(--mail-accent, #006ffe);
+  outline-offset: 2px;
+}
+.ai-segments input:disabled {
+  cursor: default;
+}
+.ai-segments input:disabled + span {
+  opacity: 0.6;
+}
+.ai-modes {
+  display: grid;
+  grid-template-columns: 0.55fr 1.1fr 1fr;
+  width: 100%;
+}
+.ai-modes span {
+  padding-inline: 4px;
+}
+.ai-modes input[value='off']:checked + span {
+  background: white;
+  color: #252525;
+}
+.dark .ai-modes input[value='off']:checked + span {
+  background: #464646;
+  color: white;
+}
+.ai-feature-list {
+  container-type: inline-size;
+}
+.ai-feature-row {
+  display: grid;
+  align-items: center;
+  gap: 10px;
+}
+@container (min-width: 552px) {
+  .ai-feature-row {
+    grid-template-columns: minmax(0, 1fr) 264px;
+    gap: 18px;
+  }
+}
+@container (max-width: 260px) {
+  .ai-modes {
+    grid-template-columns: 1fr;
+  }
+}
+.ai-modes input[value='manual']:checked + span {
+  background: color-mix(in srgb, var(--mail-accent, #006ffe) 20%, transparent);
+  color: var(--foreground);
+}

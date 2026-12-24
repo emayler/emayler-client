@@ -1,0 +1,27 @@
+{
+  "name": "@emayl/contract",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./shared": "./src/shared/index.ts",
+    "./router": "./src/router.ts",
+    "./link": "./src/link.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@trpc/client": "^11.1.4",
+    "@trpc/server": "^11.1.4",
+    "dedent": "^1.5.3",
+    "zod": "4.6.6"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3",
+    "@types/node": "22.13.8"
+  }
+}

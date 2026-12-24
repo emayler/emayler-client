@@ -1,0 +1,140 @@
+/* The dusk landscape of the web app: sky top, sky at the horizon, haze between
+   ridges, sun, then ridges from far to near. */
+.scene {
+  --at: 0.7;
+  --s1: #d0d2ec; --s2: #f8ddd3; --haze: #f1dcdc; --sun: #ffb99a;
+  --r1: #d3bfd8; --r2: #b99fc4; --r3: #957caa; --r4: #6a5587; --r5: #413260;
+  --cloud: rgba(255, 255, 255, 0.92);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(70% 46% at 87% 66%, color-mix(in srgb, var(--sun) 42%, transparent), transparent),
+    linear-gradient(180deg, var(--s1), color-mix(in srgb, var(--s1) 45%, var(--s2)) 38%, var(--s2) 74%);
+}
+
+.dark .scene {
+  --s1: #07060d; --s2: #35243f; --haze: #4b3350; --sun: #ffb08e;
+  --r1: #4a3859; --r2: #3a2b4b; --r3: #2a1f3a; --r4: #1b1428; --r5: #0e0a17;
+  --cloud: color-mix(in srgb, var(--haze) 80%, transparent);
+}
+
+/* A little grain, so the night skies do not show bands. */
+.scene::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.05;
+}
+
+.land-stars {
+  position: absolute;
+  inset: 0 0 45%;
+  display: none;
+  background:
+    radial-gradient(circle at 12% 22%, #fff 0 1px, transparent 1.6px),
+    radial-gradient(circle at 34% 68%, #ffffffb0 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 52% 14%, #ffffffd0 0 1.1px, transparent 1.7px),
+    radial-gradient(circle at 71% 46%, #ffffff90 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 88% 78%, #ffffffc0 0 0.9px, transparent 1.5px),
+    radial-gradient(circle at 23% 91%, #ffffff80 0 0.8px, transparent 1.4px);
+  background-size: 370px 290px, 290px 230px, 470px 350px, 330px 270px, 410px 310px, 250px 210px;
+  mask-image: linear-gradient(#000, transparent);
+  opacity: calc(0.75 - var(--at, 0) * 0.65);
+}
+
+.dark .land-stars { display: block; }
+
+.land-clouds,
+.land-mist {
+  position: absolute;
+  left: 0;
+  width: calc(100% + 1500px);
+  background: var(--cloud);
+  mask: url('/img/clouds.webp') 0 0 / 1500px auto repeat-x;
+}
+
+.land-clouds {
+  top: 3%;
+  height: 410px;
+}
+
+/* The tile is full of clouds; a clear day lets one bank of them through. */
+.scene .land-clouds {
+  mask-image: url('/img/clouds.webp'), linear-gradient(90deg, transparent 8%, #000 20%, #000 28%, transparent 42%);
+  mask-size: 1500px auto, 1500px 100%;
+  mask-repeat: repeat-x;
+  mask-composite: intersect;
+}
+
+.land-mist {
+  position: absolute;
+  left: 0;
+  width: calc(100% + 1500px);
+  background: var(--cloud);
+  mask: url('/img/clouds.webp') 0 0 / 1500px auto repeat-x;
+}
+
+.land-edge { fill: none; stroke: var(--sun); stroke-width: 1.5px; stroke-opacity: 0.2; vector-effect: non-scaling-stroke; }
+
+.land-ridge {
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--i) * -5%);
+  width: max(100% + 300px, 1200px);
+  height: calc(58% - var(--i) * 6.5%);
+  transform: translate3d(calc(var(--at, 0) * (var(--i) + 1) * -56px), 0, 0);
+}
+
+.land-ridge svg {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 200%;
+  height: 100%;
+}
+
+.scene .land-ridge svg {
+  animation: land-pass calc(420s - var(--i) * 75s) linear infinite;
+  will-change: transform;
+}
+
+@keyframes land-pass {
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+.scene :is(.land-clouds, .land-mist) {
+  animation: land-drift 340s linear infinite;
+  will-change: transform;
+}
+
+.scene .land-mist {
+  animation-duration: 210s;
+}
+
+@keyframes land-drift {
+  to { transform: translate3d(-1500px, 0, 0); }
+}
+
+.land-sun {
+  position: absolute;
+  left: 87%;
+  bottom: 30%;
+  width: 124px;
+  height: 124px;
+  margin-left: -62px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff 20%, color-mix(in srgb, var(--sun) 42%, #fff) 70%, color-mix(in srgb, var(--sun) 80%, #fff) 97%, transparent);
+  transform: translate3d(0, calc(var(--at, 0) * -44vh), 0);
+}
+
+/* The light around it, falling off the way light does. */
+.land-sun::before {
+  content: '';
+  position: absolute;
+  inset: -290%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--sun) 62%, transparent) 14%, color-mix(in srgb, var(--sun) 36%, transparent) 24%, color-mix(in srgb, var(--sun) 17%, transparent) 42%, color-mix(in srgb, var(--sun) 5%, transparent) 68%, transparent);
+}
+
+html[data-animations='false'] .scene * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .scene * { animation: none !important; } }

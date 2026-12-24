@@ -1,0 +1,1376 @@
+@import '@fontsource-variable/geist-mono' layer(base);
+
+/*
+  Automatic source detection should suffice, but for more control, check
+  the docs on Detecting classes in source files, namely `source(none)`:
+  https://tailwindcss.com/docs/detecting-classes-in-source-files
+*/
+@import 'tailwindcss';
+@import './ai-chat.css';
+
+/* Plugins */
+@plugin "tailwindcss-animate";
+@plugin "tailwind-scrollbar" {
+  nocompatible: true;
+  preferredstrategy: 'pseudoelements';
+}
+
+/* Custom variant for dark mode */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* The palette, type and scenery match the Emayler web app (
+   src/styles/tokens.css). Change them there first. */
+@font-face {
+  font-family: Inter;
+  src: url('/fonts/inter/inter-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Inter;
+  src: url('/fonts/inter/inter-500.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: Inter;
+  src: url('/fonts/inter/inter-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: Inter;
+  src: url('/fonts/inter/inter-700.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  /* Typography */
+  --font-geist-sans:
+    Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-geist-mono:
+    'Geist Mono Variable', 'Geist Mono', ui-monospace, SFMono-Regular, 'SF Mono', Consolas,
+    'Liberation Mono', Menlo, monospace;
+
+  /* Theme colors (light mode: default) */
+  --background: #ffffff;
+  --foreground: #151515;
+  --card: #ffffff;
+  --card-foreground: #151515;
+  --popover: #ffffff;
+  --popover-foreground: #151515;
+  --primary: #151515;
+  --primary-foreground: #ffffff;
+  --secondary: #f4f6f9;
+  --secondary-foreground: #151515;
+  --muted: #f1f4f8;
+  --muted-foreground: #636368;
+  --accent: #eef1f6;
+  --accent-foreground: #151515;
+  --destructive: #b3261e;
+  --destructive-foreground: #ffffff;
+  --border: #e4e9f0;
+  --input: #dfe5ed;
+  --ring: var(--mail-accent);
+  --chart-1: hsl(12 76% 61%);
+  --chart-2: hsl(173 58% 39%);
+  --chart-3: hsl(197 37% 24%);
+  --chart-4: hsl(43 74% 66%);
+  --chart-5: hsl(27 87% 67%);
+  --sidebar-background: var(--outer);
+  --sidebar-foreground: #151515;
+  --sidebar-primary: #151515;
+  --sidebar-primary-foreground: hsl(0 0% 98%);
+  --sidebar-accent: #e3e9f0;
+  --sidebar-accent-foreground: #151515;
+  --sidebar-border: #dfe5ed;
+  --sidebar-ring: var(--mail-accent);
+  /* The window colour behind the scenery. The Appearance "Sidebar opacity"
+     slider lets the desktop through: solid at 100, still about 95% at the
+     default 50, and 55% at 0. */
+  --sidebar-glass: color-mix(in srgb, var(--outer) calc(100% - 45% * (1 - var(--sidebar-opacity, 0.5)) * (1 - var(--sidebar-opacity, 0.5)) * (1 - var(--sidebar-opacity, 0.5))), transparent);
+  --panel: #ffffff;
+  --icon-color: currentColor;
+
+  /* Radius */
+  --radius: 11px;
+
+  /* Motion system (single source; mirrored by the --default-transition-*
+     theme vars in @theme below — keep the values in sync):
+     --motion-duration-fast   hovers/controls (all transition-* utilities)
+     --motion-duration-pop    Radix popups: dialogs, menus, popovers,
+                              selects, tooltips, sheet/dialog overlays
+     --motion-duration-panel  sheets and the sidebar width collapse
+     All entrances/exits ride transform/opacity only. */
+  --motion-ease: cubic-bezier(0.25, 0.7, 0.3, 1);
+  --motion-duration-fast: 120ms;
+  --motion-duration-pop: 150ms;
+  --motion-duration-panel: 220ms;
+
+  /* z-index scale (bottom -> top). Every overlay must use one of these
+     layers via the z-* utilities defined below; ad-hoc values such as
+     z-99999 or z-100 are not allowed. Stacking order:
+       behind < base < raised < content < sticky < sticky-raised < local
+       < local-action < local-overlay < chrome < overlay < dock
+       < dialog-overlay < dialog < popover < tooltip < loading < toast */
+  --z-behind: -10;
+  --z-base: 0;
+  --z-raised: 1;
+  --z-content: 5;
+  --z-sticky: 10;
+  --z-sticky-raised: 15;
+  --z-local: 20;
+  --z-local-action: 25;
+  --z-local-overlay: 30;
+  --z-chrome: 40;
+  --z-overlay: 50;
+  --z-dock: 60;
+  --z-dialog-overlay: 70;
+  --z-dialog: 80;
+  --z-popover: 90;
+  --z-tooltip: 100;
+  --z-loading: 105;
+  --z-toast: 110;
+
+  /* Semantic colors: surfaces, borders, copy, accents and status.
+     Light values live here; dark overrides live in .dark. */
+  --surface-sunken: #f4f6f9;
+  --surface-recessed: #f4f6f9;
+  --surface-chip: #f4f6f9;
+  --surface-raised: #ffffff;
+  --surface-menu: #ffffff;
+  --surface-deep: #ffffff;
+  --surface-card: #ffffff;
+  --surface-control: #eef1f6;
+  --surface-control-hover: #e3e9f0;
+  --surface-selected: #ffffff;
+  --surface-hover: #eef1f6;
+  --surface-active: #e3e9f0;
+  --surface-raised-hover: #eef1f6;
+  --surface-hover-strong: #e3e9f0;
+  --surface-hover-row: #eef1f6;
+  --surface-toast: #ffffff;
+  --surface-tile: #eef1f6;
+  --field: #f1f4f8;
+  --avatar: #dfe7f2;
+  --compose-dock: #ffffff;
+  --hairline: #e4e9f0;
+  --border-control: #e4e9f0;
+  --border-strong: #c9d1dc;
+  --neutral-control: #dfe5ed;
+  --secondary-text: #636368;
+  --body-muted: #48484d;
+  --subtle: #6f6f75;
+  --subtle-strong: #6f6f75;
+  --subtle-hover: #a0a0a0;
+  --subtle-active: #a8a8a8;
+  --placeholder: #6f6f75;
+  --placeholder-subtle: #6f6f75;
+  --icon-muted: #76767c;
+  --icon-subtle: #76767c;
+  --icon-soft: #76767c;
+  --icon-search: #636368;
+  --icon-gauge: #d1d1d1;
+  --tooltip-surface: #151515;
+  --label-surface: #e8defd;
+  --label-foreground: #2c2241;
+  --accent-violet: #8b5cf6;
+  --accent-violet-strong: #7c3aed;
+  --warning: #974a28;
+  --danger-accent: #b3261e;
+  --danger-hover: #9c1f19;
+  --danger-strong: #b3261e;
+  --danger-bright: #b3261e;
+  --danger-surface: #fbeae8;
+  --danger-surface-hover: #f6dbd8;
+  --danger-border: #f0cbc7;
+  --status-success: #0e7a3d;
+  --status-error: #b3261e;
+  --status-warning: #974a28;
+  --status-info: #205dad;
+  --palette-green: #39ae4a;
+  --palette-teal: #14b8a6;
+  --palette-pink: #ec4899;
+  --palette-slate: #64748b;
+  /* Fixed light-independent chrome tokens (auth screens and dark modal). */
+  --modal-dark: #0f1216;
+
+  /* Static colors */
+  --darkBackground: #090a0c;
+  --lightBackground: #ffffff;
+  --offsetDark: #000000;
+  --offsetLight: #f4f6f9;
+  --panelDark: #000000;
+  --panelLight: #ffffff;
+  --iconDark: #ababaf;
+  --iconLight: #48484d;
+  --logout: #b3261e;
+  --mainBlue: #437dfb;
+  --subtleWhite: #e3e9f0;
+  --subtleBlack: #14171c;
+  --skyBlue: #205dad;
+  --shinyGray: #a1a1a1;
+  --outer: #edf1f5;
+  --list: #f9fafb;
+  --selected-nav: color-mix(in srgb, var(--mail-accent) 12%, var(--outer));
+  --selected-row: color-mix(in srgb, var(--mail-accent) 14%, var(--background));
+  --on-accent: #ffffff;
+  --switch-off: #c3cad4;
+  --glass: rgb(255 255 255 / 0.74);
+  --glass-strong: rgb(255 255 255 / 0.94);
+  --glass-border: rgb(255 255 255 / 0.85);
+  --shadow-surface: 0 3px 18px rgb(10 15 20 / 0.13);
+  --shadow-pop: 0 5px 19px rgb(10 20 36 / 0.12);
+  --scenery-opacity: 0.72;
+  --stage-sheet: rgb(255 255 255 / 0.94);
+  --notice-surface: #f7e6de;
+}
+
+.dark {
+  /* Theme colors (dark mode) */
+  --background: #000000;
+  --foreground: #fafafa;
+  --card: #0f1216;
+  --card-foreground: #fafafa;
+  --popover: #0f1216;
+  --popover-foreground: #fafafa;
+  --primary: #fafafa;
+  --primary-foreground: #000000;
+  --secondary: #16191e;
+  --secondary-foreground: #fafafa;
+  --muted: #16191e;
+  --muted-foreground: #ababaf;
+  --accent: #1c2027;
+  --accent-foreground: #fafafa;
+  --destructive: #d92d20;
+  --destructive-foreground: #ffffff;
+  --border: #21252b;
+  --input: #21252b;
+  --ring: var(--mail-accent);
+  --chart-1: hsl(220 70% 50%);
+  --chart-2: hsl(160 60% 45%);
+  --chart-3: hsl(30 80% 55%);
+  --chart-4: hsl(280 65% 60%);
+  --chart-5: hsl(340 75% 55%);
+  --sidebar-background: var(--outer);
+  --sidebar-foreground: #fafafa;
+  --sidebar-primary: #fafafa;
+  --sidebar-primary-foreground: #000000;
+  --sidebar-accent: #1c2027;
+  --sidebar-accent-foreground: #fafafa;
+  --sidebar-border: #21252b;
+  --sidebar-ring: var(--mail-accent);
+  --panel: #000000;
+
+  /* Semantic colors (dark mode) */
+  --surface-sunken: #0f1216;
+  --surface-recessed: #0f1216;
+  --surface-chip: #16191e;
+  --surface-raised: #1c2027;
+  --surface-menu: #0f1216;
+  --surface-deep: #090a0c;
+  --surface-card: #0f1216;
+  --surface-control: #1c2027;
+  --surface-control-hover: #262b33;
+  --surface-selected: #262b33;
+  --surface-hover: #14171c;
+  --surface-active: #1c2027;
+  --surface-raised-hover: #262b33;
+  --surface-hover-strong: #1c2027;
+  --surface-hover-row: #14171c;
+  --surface-toast: #16191e;
+  --surface-tile: #16191e;
+  --field: #16191e;
+  --avatar: #252c38;
+  --compose-dock: #000000;
+  --hairline: #1c2027;
+  --border-control: #262b33;
+  --border-strong: #3a4048;
+  --neutral-control: #3a4048;
+  --secondary-text: #ababaf;
+  --body-muted: #c6c6ca;
+  --placeholder-subtle: #8f8f96;
+  --icon-search: #ababaf;
+  --icon-gauge: #262b33;
+  --tooltip-surface: #262b33;
+  --label-surface: #2c2241;
+  --label-foreground: #e8defd;
+  --accent-violet-strong: #c4b5fd;
+  --danger-accent: #ff8a7a;
+  --danger-surface: #2a1311;
+  --danger-surface-hover: #3a1a17;
+  --danger-border: #51231f;
+  --outer: #0d1014;
+  --list: #090a0c;
+  --selected-nav: color-mix(in srgb, var(--mail-accent) 14%, var(--outer));
+  --selected-row: color-mix(in srgb, var(--mail-accent) 19%, var(--background));
+  --on-accent: #000000;
+  --switch-off: #3a4048;
+  --glass: rgb(24 27 33 / 0.74);
+  --glass-strong: rgb(24 27 33 / 0.94);
+  --glass-border: rgb(255 255 255 / 0.08);
+  --shadow-surface: 0 3px 18px rgb(0 0 0 / 0.55);
+  --shadow-pop: 0 5px 19px rgb(0 0 0 / 0.5);
+  --scenery-opacity: 0.45;
+  --stage-sheet: rgb(15 14 20 / 0.93);
+  --subtle: #9a9aa0;
+  --subtle-strong: #ababaf;
+  --placeholder: #8f8f96;
+  --icon-muted: #ababaf;
+  --icon-subtle: #ababaf;
+  --icon-soft: #ababaf;
+  --warning: #eb9f7d;
+  --danger-hover: #f04438;
+  --danger-strong: #ff8a7a;
+  --danger-bright: #ff8a7a;
+  --status-success: #5fc98a;
+  --status-error: #ff8a7a;
+  --status-warning: #eb9f7d;
+  --status-info: #a8c9ff;
+  --notice-surface: #2c1c16;
+}
+
+@theme inline {
+  /* Theme colors */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Semantic colors */
+  --color-surface-sunken: var(--surface-sunken);
+  --color-surface-recessed: var(--surface-recessed);
+  --color-surface-chip: var(--surface-chip);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-menu: var(--surface-menu);
+  --color-surface-deep: var(--surface-deep);
+  --color-surface-card: var(--surface-card);
+  --color-surface-control: var(--surface-control);
+  --color-surface-control-hover: var(--surface-control-hover);
+  --color-surface-selected: var(--surface-selected);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-active: var(--surface-active);
+  --color-surface-raised-hover: var(--surface-raised-hover);
+  --color-surface-hover-strong: var(--surface-hover-strong);
+  --color-surface-hover-row: var(--surface-hover-row);
+  --color-surface-toast: var(--surface-toast);
+  --color-surface-tile: var(--surface-tile);
+  --color-field: var(--field);
+  --color-avatar: var(--avatar);
+  --color-compose-dock: var(--compose-dock);
+  --color-hairline: var(--hairline);
+  --color-border-control: var(--border-control);
+  --color-border-strong: var(--border-strong);
+  --color-neutral-control: var(--neutral-control);
+  --color-secondary-text: var(--secondary-text);
+  --color-body-muted: var(--body-muted);
+  --color-subtle: var(--subtle);
+  --color-subtle-strong: var(--subtle-strong);
+  --color-subtle-hover: var(--subtle-hover);
+  --color-subtle-active: var(--subtle-active);
+  --color-placeholder: var(--placeholder);
+  --color-placeholder-subtle: var(--placeholder-subtle);
+  --color-icon-muted: var(--icon-muted);
+  --color-icon-subtle: var(--icon-subtle);
+  --color-icon-soft: var(--icon-soft);
+  --color-icon-search: var(--icon-search);
+  --color-icon-gauge: var(--icon-gauge);
+  --color-tooltip-surface: var(--tooltip-surface);
+  --color-label-surface: var(--label-surface);
+  --color-label-foreground: var(--label-foreground);
+  --color-accent-violet: var(--accent-violet);
+  --color-accent-violet-strong: var(--accent-violet-strong);
+  --color-notice-surface: var(--notice-surface);
+  --color-list: var(--list);
+  --color-selected-nav: var(--selected-nav);
+  --color-selected-row: var(--selected-row);
+  --color-on-accent: var(--on-accent);
+  --color-warning: var(--warning);
+  --color-danger-accent: var(--danger-accent);
+  --color-danger-hover: var(--danger-hover);
+  --color-danger-strong: var(--danger-strong);
+  --color-danger-bright: var(--danger-bright);
+  --color-danger-surface: var(--danger-surface);
+  --color-danger-surface-hover: var(--danger-surface-hover);
+  --color-danger-border: var(--danger-border);
+  --color-status-success: var(--status-success);
+  --color-status-error: var(--status-error);
+  --color-status-warning: var(--status-warning);
+  --color-status-info: var(--status-info);
+  --color-palette-green: var(--palette-green);
+  --color-palette-teal: var(--palette-teal);
+  --color-palette-pink: var(--palette-pink);
+  --color-palette-slate: var(--palette-slate);
+  --color-modal-dark: var(--modal-dark);
+
+  /* Chart colors */
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  /* Static colors */
+  --color-darkBackground: var(--darkBackground);
+  --color-lightBackground: var(--lightBackground);
+  --color-offsetDark: var(--offsetDark);
+  --color-offsetLight: var(--offsetLight);
+  --color-panelDark: var(--panelDark);
+  --color-panelLight: var(--panelLight);
+  --color-iconDark: var(--iconDark);
+  --color-iconLight: var(--iconLight);
+  --color-logout: var(--logout);
+  --color-mainBlue: var(--mainBlue);
+  --color-subtleWhite: var(--subtleWhite);
+  --color-subtleBlack: var(--subtleBlack);
+  --color-skyBlue: var(--skyBlue);
+  --color-shinyGray: var(--shinyGray);
+
+  /* sidebar colors */
+  --color-sidebar: var(--sidebar-background);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-glass: var(--sidebar-glass);
+
+  /* Border radius */
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+
+  /* Typography */
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  /* Animations */
+  @keyframes fade-up {
+    0% {
+      transform: translateY(10px);
+    }
+    100% {
+      transform: translateY(0);
+    }
+  }
+  @keyframes moveUp {
+    0% {
+      transform: translateY(90px);
+      opacity: 0;
+    }
+    100% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+  @keyframes fadeIn {
+    0% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+  @keyframes accordion-down {
+    from {
+      height: 0;
+    }
+    to {
+      height: var(--radix-accordion-content-height);
+    }
+  }
+  @keyframes accordion-up {
+    from {
+      height: var(--radix-accordion-content-height);
+    }
+    to {
+      height: 0;
+    }
+  }
+  @keyframes gauge_fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes gauge_fill {
+    from {
+      stroke-dashoffset: 332;
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes shine {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
+  @keyframes shine-slow {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
+  @keyframes blink {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0;
+    }
+  }
+  @keyframes caret-blink {
+    0%,
+    70%,
+    100% {
+      opacity: 1;
+    }
+    20%,
+    50% {
+      opacity: 0;
+    }
+  }
+
+  /* Default transition duration/timing for every transition-* utility
+     (mirrors --motion-duration-fast/--motion-ease on :root above). */
+  --default-transition-duration: 120ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 0.75, 0.25, 1);
+  --ease-emayl: cubic-bezier(0.22, 0.75, 0.25, 1);
+  --animate-fade-up: fade-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  --animate-move-up: moveUp 3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  --animate-fade-in: fadeIn 3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  --animate-accordion-down: accordion-down 160ms cubic-bezier(0.22, 0.75, 0.25, 1);
+  --animate-accordion-up: accordion-up 160ms cubic-bezier(0.22, 0.75, 0.25, 1);
+  --animate-gauge_fadeIn: gauge_fadeIn 1s ease forwards;
+  --animate-gauge-fill: gauge_fill 1s ease forwards;
+  --animate-shine: shine 3s linear infinite;
+  --animate-shine-slow: shine-slow 8s linear infinite;
+  --animate-blink: blink 0.8s ease-in-out infinite;
+  --animate-caret-blink: caret-blink 1.2s ease-out infinite;
+}
+
+/* Add scrollbar styling */
+@utility style-scrollbar {
+  @apply scrollbar scrollbar-w-0 scrollbar-thumb-accent/40 scrollbar-track-transparent hover:scrollbar-thumb-accent scrollbar-thumb-rounded-full;
+}
+
+@utility horizontal-fade-mask {
+  @apply overflow-x-auto;
+  /* True viewport-edge fade: mask on the scroller itself (the old
+     absolutely-positioned overlays scrolled with content, so the fade
+     sat at the content end instead of the clip edge — audit R2 P1-5).
+     Right edge only: at rest the first item must stay undimmed. */
+  -webkit-mask-image: linear-gradient(to right, black calc(100% - 24px), transparent);
+  mask-image: linear-gradient(to right, black calc(100% - 24px), transparent);
+}
+
+/* z-index scale utilities (values documented in :root above). */
+@utility z-behind {
+  z-index: var(--z-behind);
+}
+@utility z-base {
+  z-index: var(--z-base);
+}
+@utility z-raised {
+  z-index: var(--z-raised);
+}
+@utility z-content {
+  z-index: var(--z-content);
+}
+@utility z-sticky {
+  z-index: var(--z-sticky);
+}
+@utility z-sticky-raised {
+  z-index: var(--z-sticky-raised);
+}
+@utility z-local {
+  z-index: var(--z-local);
+}
+@utility z-local-action {
+  z-index: var(--z-local-action);
+}
+@utility z-local-overlay {
+  z-index: var(--z-local-overlay);
+}
+@utility z-chrome {
+  z-index: var(--z-chrome);
+}
+@utility z-overlay {
+  z-index: var(--z-overlay);
+}
+@utility z-dock {
+  z-index: var(--z-dock);
+}
+@utility z-dialog-overlay {
+  z-index: var(--z-dialog-overlay);
+}
+@utility z-dialog {
+  z-index: var(--z-dialog);
+}
+@utility z-popover {
+  z-index: var(--z-popover);
+}
+@utility z-tooltip {
+  z-index: var(--z-tooltip);
+}
+@utility z-toast {
+  z-index: var(--z-toast);
+}
+@utility z-loading {
+  z-index: var(--z-loading);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+    /* Native feel: no web-style drag-selection over app chrome and no
+       mobile tap flash. The text exceptions (reader bodies, inputs,
+       editors) are re-enabled below/outside this layer; Tailwind's
+       select-text utility (utilities layer) can still override. */
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  input,
+  textarea,
+  select,
+  [contenteditable]:not([contenteditable='false']) {
+    user-select: text;
+  }
+  /* Motion kill-switch also covers the theme view-transition wipe
+     (pseudo-elements live outside the descendant selector above). */
+  html[data-animations='false']::view-transition-new(theme-transition),
+  html[data-animations='false']::view-transition-old(theme-transition) {
+    animation-duration: 0.001ms !important;
+  }
+  /* Native feel: no rubber-band chaining between nested scrollers —
+     panes just stop at their ends (Radix viewports included). */
+  [data-radix-scroll-area-viewport] {
+    overscroll-behavior: none;
+  }
+  /* Motion kill-switch: settings.animations=false (mirrored to
+     html[data-animations] by ClientProviders) collapses every CSS
+     animation/transition; motion/react components honor the same toggle
+     via MotionConfig reducedMotion. */
+  html[data-animations='false'] *,
+  html[data-animations='false'] *::before,
+  html[data-animations='false'] *::after {
+    animation-delay: 0s !important;
+    transition-delay: 0s !important;
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* Transparent page backdrop: in the packaged macOS app the window
+     vibrancy shows through wherever no opaque surface paints (sidebar
+     tint layer, gutters). Browser fallback below restores a solid. */
+  html {
+    background-color: transparent;
+    overscroll-behavior: none;
+  }
+  body {
+    @apply bg-transparent text-foreground style-scrollbar overscroll-none font-sans;
+    /* Native feel: macOS-style font smoothing + arrow cursor over
+       chrome (I-beam only over genuinely selectable text, below). */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    cursor: default;
+  }
+}
+
+.skeleton {
+  * {
+    @apply pointer-events-none!;
+  }
+
+  *[class^='text-'] {
+    @apply bg-foreground/20 animate-pulse rounded-md text-transparent select-none;
+  }
+
+  .skeleton-bg {
+    @apply bg-foreground/10;
+  }
+
+  .skeleton-div {
+    @apply bg-foreground/20 animate-pulse;
+  }
+}
+
+.ProseMirror {
+  @apply outline-none;
+}
+
+/* Text the user is meant to copy keeps real text selection + I-beam:
+   the reader body (MailContent wrapper), composer/chat editors
+   (tiptap/ProseMirror are contenteditable). Everything else inherits
+   the base user-select:none above. Unlayered on purpose so it beats
+   the base-layer rule. */
+.mail-content,
+.ProseMirror,
+.tiptap {
+  user-select: text;
+}
+.mail-content {
+  cursor: text;
+}
+
+/* Native feel: arrow cursor over chrome controls (mail-content links
+   keep the UA pointer; selectable text above keeps the I-beam). */
+button,
+[role="option"],
+[role="button"] {
+  cursor: default;
+}
+
+@keyframes pane-enter {
+  from { opacity: 0.45; transform: translateY(5px); }
+}
+@keyframes app-enter {
+  from { opacity: 0.3; }
+}
+@keyframes reader-enter {
+  from { opacity: 0.35; transform: translateX(9px); }
+}
+@keyframes dock-enter {
+  from { opacity: 0.5; transform: translateY(12px) scale(0.975); }
+}
+@keyframes dock-exit {
+  to { opacity: 0; transform: translateY(12px) scale(0.975); }
+}
+/* Animated chrome icons + text shimmer: CSS stand-ins for the motion/react
+   animations these components used to pull the animation library into the
+   first-screen bundle for. Keyframe values mirror the original variants;
+   html[data-animations='false'] above collapses them like CSS elsewhere. */
+@keyframes icon-sun-ray {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes icon-moon-sway {
+  0% { transform: rotate(0deg); }
+  20% { transform: rotate(-10deg); }
+  40% { transform: rotate(10deg); }
+  60% { transform: rotate(-5deg); }
+  80% { transform: rotate(5deg); }
+  100% { transform: rotate(0deg); }
+}
+@keyframes icon-pen-wiggle {
+  0% { transform: rotate(-0.5deg) translate(0px, 0px); }
+  33% { transform: rotate(0.5deg) translate(-1px, 1.5px); }
+  66% { transform: rotate(-0.5deg) translate(1.5px, -1px); }
+  100% { transform: rotate(0deg) translate(0px, 0px); }
+}
+@keyframes text-shimmer-x {
+  from { background-position: 100% center; }
+  to { background-position: 0% center; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pane-enter, .reply-enter {
+    animation: pane-enter var(--motion-duration-pop) var(--motion-ease);
+  }
+  /* Mail, calendar, contacts and settings fade into each other. */
+  .app-surface > *, .app-enter {
+    animation: app-enter 160ms ease-out;
+  }
+  .reader-enter {
+    animation: reader-enter var(--motion-duration-panel) var(--motion-ease);
+  }
+  [data-compose-dock] {
+    transform-origin: bottom right;
+  }
+  html[data-compose-side='left'] [data-compose-dock] { transform-origin: bottom left; }
+  [data-compose-dock][data-compose-enter='true'] {
+    animation: dock-enter var(--motion-duration-panel) var(--motion-ease);
+  }
+  [data-compose-dock][data-compose-exiting='true'] {
+    animation: dock-exit var(--motion-duration-pop) var(--motion-ease) forwards;
+    pointer-events: none;
+  }
+  .icon-sun-ray {
+    animation: icon-sun-ray 0.3s both;
+  }
+  .icon-moon-sway {
+    animation: icon-moon-sway 1.2s ease-in-out;
+    transform-origin: center;
+  }
+  .icon-pen-wiggle {
+    animation: icon-pen-wiggle 0.6s ease-in-out;
+  }
+  .text-shimmer-run {
+    animation: text-shimmer-x var(--shimmer-duration, 2s) linear infinite;
+  }
+}
+
+/* Radix uses state variants, so match the actual open and closed classes.
+   Plain `animate-in` popups (tooltips, note panel, local assistant) use the
+   same pop token as the `data-[state=open]:animate-in` variants. */
+[class~='animate-in'],
+[data-state='open'][class~='data-[state=open]:animate-in'],
+[data-state$='-open'][class~='data-[state=open]:animate-in'] {
+  animation-duration: var(--motion-duration-pop);
+  animation-timing-function: var(--motion-ease);
+}
+[class~='animate-out'],
+[data-state='closed'][class~='data-[state=closed]:animate-out'] {
+  animation-duration: var(--motion-duration-fast);
+  animation-timing-function: ease-in;
+}
+[data-radix-popper-content-wrapper] > [data-state] {
+  transform-origin: var(--radix-popper-transform-origin);
+  --tw-enter-scale: 0.975;
+  --tw-exit-scale: 0.985;
+}
+[role='dialog'][data-state]:not(.emayl-sheet) {
+  --tw-enter-translate-y: 7px;
+  --tw-enter-scale: 0.985;
+  --tw-exit-translate-y: 3px;
+}
+
+.emayl-sheet[data-side='left'] {
+  --emayl-sheet-enter-x: -100%;
+  --emayl-sheet-exit-x: -100%;
+  --emayl-sheet-enter-y: 0px;
+  --emayl-sheet-exit-y: 0px;
+}
+.emayl-sheet[data-side='right'] {
+  --emayl-sheet-enter-x: 100%;
+  --emayl-sheet-exit-x: 100%;
+  --emayl-sheet-enter-y: 0px;
+  --emayl-sheet-exit-y: 0px;
+}
+.emayl-sheet[data-side='top'] {
+  --emayl-sheet-enter-x: 0px;
+  --emayl-sheet-exit-x: 0px;
+  --emayl-sheet-enter-y: -100%;
+  --emayl-sheet-exit-y: -100%;
+}
+.emayl-sheet[data-side='bottom'] {
+  --emayl-sheet-enter-x: 0px;
+  --emayl-sheet-exit-x: 0px;
+  --emayl-sheet-enter-y: 100%;
+  --emayl-sheet-exit-y: 100%;
+}
+.emayl-sheet[data-state='open'] {
+  --tw-enter-translate-x: var(--emayl-sheet-enter-x) !important;
+  --tw-enter-translate-y: var(--emayl-sheet-enter-y) !important;
+  animation-duration: var(--motion-duration-panel) !important;
+}
+.emayl-sheet[data-state='closed'] {
+  --tw-exit-translate-x: var(--emayl-sheet-exit-x) !important;
+  --tw-exit-translate-y: var(--emayl-sheet-exit-y) !important;
+  animation-duration: var(--motion-duration-panel) !important;
+}
+
+.cm-editor,
+.cm-gutters {
+  @apply bg-background! outline-none! selection:bg-zinc-900! dark:bg-zinc-800!;
+}
+
+.ͼo.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground,
+.ͼo.cm-selectionBackground,
+.ͼo.cm-content::selection {
+  @apply bg-zinc-200! dark:bg-zinc-900!;
+}
+
+.cm-activeLine,
+.cm-activeLineGutter {
+  @apply bg-transparent!;
+}
+
+.cm-activeLine {
+  @apply rounded-r-sm!;
+}
+
+.cm-lineNumbers {
+  @apply min-w-7;
+}
+
+.cm-foldGutter {
+  @apply min-w-3;
+}
+
+.cm-lineNumbers .cm-activeLineGutter {
+  @apply rounded-l-sm!;
+}
+
+.suggestion-highlight {
+  @apply bg-blue-200 hover:bg-blue-300 dark:bg-blue-500/40 dark:text-blue-50 dark:hover:bg-blue-400/50;
+}
+
+.dark [data-hide-on-theme='dark'],
+.light [data-hide-on-theme='light'] {
+  @apply hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-new(theme-transition) {
+    clip-path: inset(0 0 100% 0);
+    animation: slide-in-from-top 280ms forwards var(--motion-ease);
+  }
+
+  ::view-transition-old(theme-transition) {
+    animation: none;
+  }
+
+  @keyframes slide-in-from-top {
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+}
+
+.compose-loading {
+  background: #016ffe;
+  animation: none;
+}
+
+.compose-gradient-animated {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 213, 208, 1),
+    rgba(219, 255, 228, 1),
+    rgba(226, 214, 255, 1),
+    rgba(255, 213, 208, 1)
+  );
+  background-size: 300% 100%;
+  animation: gradient-animation 8s ease infinite;
+  box-shadow:
+    0 10px 25px -5px rgba(0, 0, 0, 0.1),
+    0 8px 10px -6px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease;
+}
+
+@keyframes gradient-animation {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.compose-gradient-text {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 213, 208, 1) 0%,
+    rgba(219, 255, 228, 1) 50%,
+    rgba(226, 214, 255, 1) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  display: inline-block;
+}
+
+.compose-gradient-text-shiny {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 213, 208, 1) 0%,
+    rgba(255, 255, 255, 1) 25%,
+    rgba(219, 255, 228, 1) 50%,
+    rgba(255, 255, 255, 1) 75%,
+    rgba(226, 214, 255, 1) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  display: inline-block;
+  text-shadow: 0 0 2px rgba(255, 255, 255, 0.3);
+}
+
+.compose-gradient-text-shiny::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.4) 50%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  mix-blend-mode: overlay;
+  animation: shine-slow 3s ease-in-out infinite;
+}
+
+.compose-gradient-inner {
+  background-color: var(--background);
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+}
+
+.tiptap p {
+  margin-bottom: 0.3rem;
+}
+
+/* The window: scenery along the bottom, and the work surface floating on it. */
+.app-shell {
+  position: relative;
+  isolation: isolate;
+}
+.app-shell::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  height: 50.625%;
+  pointer-events: none;
+  background: url('/img/side-dusk.webp') center / 100% 100% no-repeat;
+  opacity: var(--scenery-opacity);
+  /* The picture fades itself out. A window-coloured layer over it would be
+     solid at its top edge, a hard line against the see-through window above. */
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgb(0 0 0 / 2%) 30%,
+    rgb(0 0 0 / 67%) 63%,
+    rgb(0 0 0 / 96%) 100%
+  );
+}
+.app-surface {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--background);
+}
+@media (min-width: 768px) {
+  .app-surface {
+    margin: 10px 10px 10px 0;
+    border-radius: 24px;
+    box-shadow: var(--shadow-surface);
+  }
+}
+
+/* The switch between mail, calendar, contacts and settings: one floating bar,
+   a row in the open sidebar and a column in the folded one. */
+.switcher {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  width: 100%;
+  max-width: 193px;
+  height: 44px;
+  padding: 3px;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: var(--glass);
+  box-shadow: var(--shadow-pop);
+  background-clip: padding-box;
+  touch-action: none;
+  user-select: none;
+}
+.switcher[data-tall] {
+  grid-template-columns: 1fr;
+  width: 44px;
+  height: 152px;
+  margin-inline: auto;
+}
+.switcher-pill {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / 4);
+  height: calc(100% - 6px);
+  border-radius: 999px;
+  background: var(--primary);
+  pointer-events: none;
+}
+.switcher[data-tall] .switcher-pill {
+  width: calc(100% - 6px);
+  height: calc((100% - 6px) / 4);
+}
+.switcher a {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  outline: none;
+  -webkit-user-drag: none;
+  transition: color 120ms;
+}
+.switcher a[data-on] {
+  color: var(--primary-foreground);
+}
+.switcher a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+/* Everything still scrolls; the bars themselves are never drawn. */
+* {
+  scrollbar-width: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+}
+
+/* Menus and small panels: one glass, one edge. */
+.glass-pop {
+  border: 1px solid var(--glass-border);
+  background: var(--glass-strong);
+  box-shadow: var(--shadow-pop);
+  -webkit-backdrop-filter: blur(26px);
+  backdrop-filter: blur(26px);
+}
+
+body.sidebar-resizing,
+body.sidebar-resizing * {
+  transition: none !important;
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+
+/* Browser/dev fallback ONLY (html.browser-fallback set by ClientProviders
+   when window.__TAURI__ is absent): a plain browser has no vibrancy behind
+   the transparent page, so paint solid stand-ins -- the original opaque
+   sidebar/background colors -- keeping dev screenshots readable. The
+   packaged app never gets this class and always shows true frost. */
+html.browser-fallback,
+html.browser-fallback body {
+  background-color: var(--outer);
+}
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hide scrollbar for IE, Edge and Firefox */
+.no-scrollbar {
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+}
+
+/* Collapsed icon rail: center every icon/button horizontally in the rail
+   without turning section wrapper <li> elements into horizontal flex rows. */
+[data-state='collapsed'] [data-sidebar='menu-button'] {
+  margin-inline: auto;
+  justify-content: center;
+  gap: 0;
+}
+[data-state='collapsed'] [data-sidebar='header'] > * {
+  width: 100%;
+}
+[data-state='collapsed'] [data-sidebar='header'] .justify-between {
+  justify-content: center;
+}
+
+.ai-wave {
+  display: inline-flex;
+  height: 16px;
+  align-items: center;
+  gap: 2px;
+}
+.ai-wave i {
+  width: 2px;
+  height: 12px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: scaleY(.35);
+}
+.ai-wave i:nth-child(2n) { transform: scaleY(.7); }
+.ai-wave i:nth-child(3) { transform: scaleY(1); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-animations='false']) .ai-wave i {
+    animation: ai-writing 1.15s ease-in-out infinite;
+  }
+}
+@keyframes ai-writing {
+  0%, 65%, 100% { transform: scaleY(.3); opacity: .5; }
+  32% { transform: scaleY(1.15); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-animations='false']) [data-composer]:has(.ai-wave) .ai-sweep {
+    height: 2px;
+    margin-bottom: -2px;
+    flex-shrink: 0;
+    z-index: var(--z-raised);
+    overflow: hidden;
+  }
+  html:not([data-animations='false']) [data-composer]:has(.ai-wave) .ai-sweep::before {
+    content: '';
+    display: block;
+    width: 45%;
+    height: 100%;
+    background: linear-gradient(100deg, transparent, #599cff 35%, #9ee1ff 50%, #848aff 65%, transparent);
+    animation: ai-sweep 2.2s ease-in-out infinite;
+  }
+}
+@keyframes ai-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(225%); }
+}
+
+:root {
+  --mail-accent: var(--accent-blue);
+  --mainBlue: var(--mail-accent);
+  --list-size: 14px;
+  --row-height: 66px;
+  --mobile-row-height: 65px;
+}
+/* Accent choices, each with a light and a dark step. */
+:root {
+  --accent-blue: #205dad;
+  --accent-graphite: #151515;
+  --accent-slate: #636368;
+  --accent-mist: #4f7f92;
+  --accent-green: #3f7d56;
+  --accent-orange: #b06a35;
+  --accent-violet: #6a4fb8;
+}
+.dark {
+  --accent-blue: #a8c9ff;
+  --accent-graphite: #fafafa;
+  --accent-slate: #ababaf;
+  --accent-mist: #a9d3df;
+  --accent-green: #9fd3ae;
+  --accent-orange: #f0b27a;
+  --accent-violet: #c5b5f7;
+}
+
+html[data-typeface='system'] {
+  --font-geist-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+}
+[data-mail-row] .text-sm { font-size: var(--list-size); line-height: 1.25; }
+html[data-density='compact'] [data-mail-row] [data-thread-id] { padding-block: 4px; }
+html[data-density='roomy'] [data-mail-row] [data-thread-id] { padding-block: 13px; }
+html[data-density='compact'] [data-unified-row] { padding-block: 3px; }
+html[data-density='roomy'] [data-unified-row] { padding-block: 12px; }
+html[data-avatars='false'] [data-mail-avatar],
+html[data-previews='false'] [data-mail-preview],
+html[data-folder-counts='false'] [data-folder-count] { display: none; }
+html[data-dim-read='false'] [data-mail-row] :is(.opacity-70, .opacity-60) { opacity: 1; }
+html[data-reader-width='narrow'] [data-thread-reader] { max-width: 620px; }
+html[data-reader-width='wide'] [data-thread-reader] { max-width: 960px; }
+html[data-reader-width='full'] [data-thread-reader] { max-width: none; }
+
+/* The writing window. "pane" covers the reading pane (mail.tsx keeps --pane-* in
+   step with it); the others float in the content column, clear of the sidebar
+   (--compose-sidebar-inset is mirrored from Sidebar). */
+[data-compose-dock] {
+  --edge: 24px;
+  --compose-inset: var(--compose-sidebar-inset, 0px);
+  --compose-width: calc(100vw - var(--compose-inset) - 2 * var(--edge));
+  --compose-height: calc(100dvh - 2 * var(--edge) - 72px);
+  right: var(--edge);
+  bottom: var(--edge);
+  width: min(620px, var(--compose-width));
+  height: min(600px, var(--compose-height));
+  border-radius: 22px;
+  box-shadow: 0 0 0 1px var(--glass-border), 0 24px 70px rgb(0 0 0 / 0.28);
+}
+html[data-compose-side='left'] [data-compose-dock] {
+  left: calc(var(--compose-inset) + var(--edge));
+  right: auto;
+}
+html[data-compose-size='compact'] [data-compose-dock='normal'] {
+  width: min(520px, var(--compose-width));
+  height: min(480px, var(--compose-height));
+}
+html[data-compose-size='large'] [data-compose-dock='normal'] {
+  width: min(740px, var(--compose-width));
+  height: min(720px, var(--compose-height));
+}
+[data-compose-dock='expanded'] {
+  width: min(920px, var(--compose-width));
+  height: var(--compose-height);
+}
+html [data-compose-dock='minimized'] {
+  bottom: 84px;
+  width: min(300px, var(--compose-width));
+  height: auto;
+  border-radius: 24px;
+}
+html [data-compose-dock='pane'] {
+  inset: var(--pane-top) auto auto var(--pane-left);
+  width: var(--pane-width);
+  height: var(--pane-height);
+  border-radius: 0 var(--pane-radius, 20px) var(--pane-radius, 20px) 0;
+  box-shadow: none;
+}
+[data-compose-dock='pane'][data-compose-enter='true'] { animation-name: dock-fade; }
+[data-compose-dock='pane'][data-compose-exiting='true'] { animation-name: dock-fade-out; }
+@keyframes dock-fade { from { opacity: 0; } }
+@keyframes dock-fade-out { to { opacity: 0; } }
+.compose-gutter { padding-inline: 24px; }
+[data-compose-dock='pane'] .compose-gutter { padding-inline: clamp(20px, 5vw, 75px); }
+@media (width < 768px) {
+  html [data-compose-dock]:not([data-compose-dock='minimized']) {
+    inset: 0;
+    width: auto;
+    height: auto;
+    border-radius: 0;
+    padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+  }
+}
+
+/* Keyboard focus stays visible on compact sidebar and settings controls. */
+@layer base {
+  :where(button, a[href], summary, input, select, textarea, [role="button"]):focus-visible {
+    outline: 2px solid var(--mail-accent);
+    outline-offset: 2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pane-enter, [data-mail-preview], [data-mail-avatar] {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Native menus of choices, drawn like the app's own. */
+select {
+  appearance: none;
+  padding-inline: 12px 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238a8a90' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-position: right 12px center;
+  background-repeat: no-repeat;
+}

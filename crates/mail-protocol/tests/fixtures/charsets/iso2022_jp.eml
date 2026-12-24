@@ -1,0 +1,10 @@
+From: Sender <sender@example.com>
+To: Recipient <recipient@example.com>
+Subject: =?ISO-2022-JP?B?GyRCRnxLXDhsJWEhPCVrGyhC?=
+Date: Thu, 10 Dec 2026 12:00:00 +0000
+Message-ID: <iso2022_jp@example.com>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="ISO-2022-JP"
+Content-Transfer-Encoding: 8bit
+
+こんにちは世界

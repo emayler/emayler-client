@@ -1,0 +1,10 @@
+From: Sender <sender@example.com>
+To: Recipient <recipient@example.com>
+Subject: =?EUC-KR?B?x9Gxub7uIMGmuPE=?=
+Date: Thu, 10 Dec 2026 12:00:00 +0000
+Message-ID: <euc_kr@example.com>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="EUC-KR"
+Content-Transfer-Encoding: 8bit
+
+안녕하세요, 세계! 이것은 EUC-KR 본문입니다.

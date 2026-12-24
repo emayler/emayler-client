@@ -1,0 +1,65 @@
+[workspace]
+resolver = "2"
+members = [
+    "apps/client/src-tauri",
+    "crates/mail-core",
+    "crates/mail-protocol",
+    "crates/mail-sync",
+    "crates/mail-storage",
+    "crates/mail-search",
+    "crates/mail-security",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[profile.dev]
+# Faster dev builds/links and leaner artifacts without giving up
+# backtraces: line tables only (no full debuginfo), unpacked split
+# debuginfo. Heavy dependencies that dominate test runtime (the
+# bundled SQLite C amalgamation and the ammonia/html5ever HTML stack)
+# compile at opt-level 1; everything else stays at the default 0 for
+# the fastest incremental rebuilds.
+debug = "line-tables-only"
+split-debuginfo = "unpacked"
+
+[profile.dev.package.rusqlite]
+opt-level = 1
+
+[profile.dev.package.ammonia]
+opt-level = 1
+
+[profile.dev.package.html5ever]
+opt-level = 1
+
+[profile.dev.package.markup5ever]
+opt-level = 1
+
+[profile.release]
+# Lean, fast binaries for the desktop/mobile bundles:
+# - strip: no symbol tables in shipped artifacts
+# - lto = "fat": whole-graph optimization at link time (worth the build time)
+# - codegen-units = 1: best codegen for the single final artifact
+# - panic = "abort": smaller + faster; Tauri's command layer boxes errors as
+#   values, and the engine's error paths all return Result values (no unwind
+#   recovery exists to lose)
+# - opt-level = "s": size-focused; startup is dominated by webview init, not
+#   Rust code, so the size win beats marginal instruction speed
+strip = true
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+opt-level = "s"
+
+[workspace.dependencies]
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tracing = "0.1"
+# Already in Cargo.lock via Tauri/png; direct dep of mail-storage for
+# at-rest compression of cached raw MIME blobs.
+flate2 = "1"
+rusqlite = { version = "0.41.0", features = ["bundled", "backup"] }
