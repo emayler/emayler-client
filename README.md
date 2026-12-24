@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="brand/icon-128.png" alt="Emayler" width="84" height="84" />
+  <img src="brand/icon-512.png" alt="Emayler" width="112" height="112" />
   <h1>Emayler for Mac</h1>
   <p><strong>A fast email app for your Mac. Free, open source, and your mail stays on your computer.</strong></p>
   <p>
