@@ -510,6 +510,9 @@ function handle(path: string, rawInput: unknown): unknown {
         if (!t) continue;
         for (const tag of add) setTag(t, tag, true);
         for (const tag of remove) setTag(t, tag, false);
+        const folders: Record<string, string> = { INBOX: 'inbox', TRASH: 'bin', SPAM: 'spam', SNOOZED: 'snoozed' };
+        const to = add.map((tag) => folders[tag]).find(Boolean) ?? (remove.some((tag) => folders[tag]) ? 'archive' : undefined);
+        if (to) state.folders.set(id, to);
       }
       return undefined;
     }
@@ -525,6 +528,24 @@ function handle(path: string, rawInput: unknown): unknown {
         state.folders.delete(id);
       }
       return { success: true };
+    case 'mail.emptyTrash': {
+      const ids = [...state.folders].filter(([, folder]) => folder === 'bin').map(([id]) => id);
+      for (const id of ids) {
+        state.threads.delete(id);
+        state.folders.delete(id);
+      }
+      return { count: ids.length };
+    }
+    case 'mail.getOriginal': {
+      const found = [...state.threads.values()].flatMap((t) => t.messages).find((x) => x.id === input.messageId);
+      if (!found) return { raw: null };
+      const text = [
+        `From: ${found.sender?.name ?? ''} <${found.sender?.email ?? ''}>`, `Date: ${new Date(found.receivedOn).toUTCString()}`,
+        `Subject: ${found.subject}`, `Message-ID: <${found.id}@example.com>`, 'MIME-Version: 1.0',
+        'Content-Type: text/html; charset=utf-8', '', found.decodedBody || found.body || '',
+      ].join('\r\n');
+      return { raw: btoa(String.fromCharCode(...new TextEncoder().encode(text))) };
+    }
     case 'mail.bulkArchive':
       for (const id of asStrings(input.ids)) state.folders.set(id, 'archive');
       return undefined;

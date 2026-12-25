@@ -4,6 +4,7 @@ import { InstantSetting } from '@/components/settings/instant-setting';
 import { SmartSettings } from '@/components/settings/smart-settings';
 import { Switch } from '@/components/ui/switch';
 import { Segments } from '@/components/settings/ai-segments';
+import { surface } from '@/components/settings/settings-ui';
 import { actionLabel, providerDetail } from '@/lib/ai-labels';
 import { appleSelected, deviceAI } from '@/lib/device-ai';
 import { useAtom, useSetAtom } from 'jotai';
@@ -41,7 +42,7 @@ import {
 } from '@/lib/local-ai';
 
 const field =
-  'mt-2 block h-10 w-full rounded-lg bg-field px-3 text-sm font-normal focus-visible:outline-2 focus-visible:outline-blue-500';
+  'mt-2 block h-10 w-full rounded-xl bg-background px-3 text-sm font-normal focus-visible:outline-2 focus-visible:outline-blue-500';
 const muted = 'text-muted-foreground text-sm leading-relaxed';
 
 function isKeychainError(message: string) {
@@ -257,9 +258,9 @@ function ProviderSettings() {
         })}
         description={local ? m['pages.settings.ai.appleDesc']() : m['pages.settings.ai.cloudDesc']()}/>
       <section className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-4 text-sm dark:bg-surface-card">
+        <div className={surface + ' flex flex-wrap items-center justify-between gap-3 p-4 text-sm'}>
           <div className="flex min-w-0 flex-1 items-center gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-background">
               <ProviderIcon size={20} aria-hidden />
             </span>
             <div className="min-w-0">
@@ -302,7 +303,7 @@ function ProviderSettings() {
               disabled={!!busy}
               aria-expanded={expanded}
               aria-controls="provider-options"
-              className="inline-flex h-9 items-center gap-1 rounded-lg bg-muted px-3 font-medium transition-colors hover:bg-accent focus-visible:ring-2"
+              className="inline-flex h-9 items-center gap-1 rounded-full bg-background px-4 font-medium transition-colors hover:bg-accent focus-visible:ring-2"
               onClick={() => setManage(!manage)}
             >
               {expanded ? m['pages.settings.ai.done']() : m['pages.settings.ai.manage']()}
@@ -314,7 +315,7 @@ function ProviderSettings() {
         </div>
         <div id="provider-options" hidden={!expanded} className="space-y-3">
           {apple && (
-            <section className="space-y-3 rounded-2xl bg-white p-5 text-sm dark:bg-surface-card">
+            <section className={surface + ' space-y-3 p-5 text-sm'}>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="flex items-center gap-2 font-medium">
@@ -375,7 +376,7 @@ function ProviderSettings() {
             </section>
           )}
           {(!apple?.enabled || error || notice) && (
-            <div className="space-y-4 rounded-2xl bg-white p-5 text-sm dark:bg-surface-card">
+            <div className={surface + ' space-y-4 p-5 text-sm'}>
               {!apple?.enabled && <h2 className="font-medium">{m['pages.settings.ai.cloudProvider']()}</h2>}
               {apple?.enabled ? null : (
                 <>
@@ -626,7 +627,7 @@ function ProviderSettings() {
       )}
       <section className="space-y-3">
         <h2 className="text-base font-semibold">{m['pages.settings.ai.quickActions']()}</h2>
-        <div className="space-y-4 rounded-2xl bg-white p-4 text-sm dark:bg-surface-card">
+        <div className={surface + ' space-y-4 p-4 text-sm'}>
           {(
             [
               [m['pages.settings.ai.readingThreads'](), threadActions, thread, setThread],

@@ -303,7 +303,7 @@ function EnabledComposerAI({ guidance, replyId, hasDraft, disabled, context, onA
       });
       if (current.current !== token) return;
       const subject = action === 'subject';
-      if (!onApply(subject ? cleanSubjectLine(result) : result, subject)) {
+      if (!onApply(subject ? cleanSubjectLine(result) : result.replace(/^subject:.*\n+/i, ''), subject)) {
         setError(m['pages.assistant.draftKept']());
       }
     } catch (e) {

@@ -30,6 +30,7 @@ import { useActiveConnection } from '@/hooks/use-connections';
 import { useMediaQuery } from '../../hooks/use-media-query';
 
 import { DeleteForeverDialog } from './delete-forever-dialog';
+import { EmptyTrash } from './empty-trash';
 import { MailTabStrip } from './mail-tabs';
 import { ComposeButton, ZenNavigation, ZenBulkActions } from './zen-navigation';
 import { useSearchValue } from '@/hooks/use-search-value';
@@ -313,6 +314,7 @@ export function MailLayout({ unified = false }: { unified?: boolean }) {
                     )}
                   </div>
                 )}
+                {!unified && folder === FOLDERS.BIN && <EmptyTrash />}
                 {!unified && (activeFilters.length > 0 || hasCategories) && (
                   <div className="flex flex-wrap gap-1.5 empty:hidden">
                     {hasCategories && <CategoryChips />}

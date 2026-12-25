@@ -61,7 +61,7 @@ fn custom(state: &AppState, account: &str) -> Option<Custom> {
     serde_json::from_value(value).ok()
 }
 
-fn https(url: &str) -> Result<Url, String> {
+pub(crate) fn https(url: &str) -> Result<Url, String> {
     let url = Url::parse(url.trim()).map_err(|_| REFUSED)?;
     let plain = url.username().is_empty() && url.password().is_none();
     if url.scheme() != "https" || url.host_str().is_none() || !plain {
@@ -71,7 +71,7 @@ fn https(url: &str) -> Result<Url, String> {
 }
 
 /// The password goes along with every request, so only the account's own server gets one.
-fn allowed(url: &Url, host: &str, port: Option<u16>) -> bool {
+pub(crate) fn allowed(url: &Url, host: &str, port: Option<u16>) -> bool {
     let Some(asked) = url.host_str() else {
         return false;
     };

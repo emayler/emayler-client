@@ -229,6 +229,8 @@ export function useMailNavigation({ items, containerRef, onNavigate }: UseMailNa
     enabled: !isCommandPaletteOpen,
   });
   useHotkeys('Escape', handleEscape, {
+    // An open menu or dialog has already used this key press to close itself.
+    ignoreEventWhen: (event) => event.defaultPrevented,
     scopes: ['mail-list'],
     enableOnFormTags: ['option'],
     preventDefault: true,

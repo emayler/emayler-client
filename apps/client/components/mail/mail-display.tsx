@@ -8,8 +8,10 @@ import {
   ArrowDown,
   CopyIcon,
   Download,
+  FileCode,
   Ellipsis,
   FileText,
+  FolderInput,
   Forward,
   HardDriveDownload,
   Printer,
@@ -35,6 +37,12 @@ import {
   resolveAttachmentBody,
   type ThreadAttachment,
 } from '@/lib/attachments';
+import { useQueryClient } from '@tanstack/react-query';
+import { upload } from '@/components/files/actions';
+import { PickDialog } from '@/components/files/dialogs';
+import { Button } from '@/components/ui/button';
+import { useDrives } from '@/lib/files';
+import { useOriginalEmail } from './original-email';
 import { buildPrintDocument, printHtmlDocument } from '@/lib/sandboxed-email';
 import { cleanHtml } from '@/lib/email-utils';
 import { mailPreview } from '@/lib/mail-preview';
@@ -114,6 +122,9 @@ function AttachmentTile({ attachment }: { attachment: Attachment }) {
     return () => window.URL.revokeObjectURL(url);
   }, [attachment]);
   const [open, setOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const queries = useQueryClient();
+  const drives = (useDrives().data ?? []).filter((d) => !d.approve);
   const extension = attachment.filename.includes('.') ? attachment.filename.split('.').pop() : '';
   return (
     <div className="group/file relative w-40">
@@ -151,6 +162,36 @@ function AttachmentTile({ attachment }: { attachment: Attachment }) {
       >
         <Download strokeWidth={1.8} className="size-4" />
       </button>
+      {drives.length > 0 && (
+        <button
+          type="button"
+          title={m['common.files.saveTo']()}
+          aria-label={`${m['common.files.saveTo']()}: ${attachment.filename}`}
+          onClick={() => setSaving(true)}
+          className="bg-background absolute top-2 right-12 flex size-8 items-center justify-center rounded-full opacity-0 shadow-(--shadow-pop) transition-opacity outline-none group-hover/file:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring [@media(hover:none)]:opacity-100"
+        >
+          <FolderInput strokeWidth={1.8} className="size-4" />
+        </button>
+      )}
+      {saving && drives.length > 0 && (
+        <PickDialog
+          title={m['common.files.saveTo']()}
+          drives={drives}
+          folders
+          onClose={() => setSaving(false)}
+          actions={(drive, _, folder) => (
+            <Button onClick={() => {
+              setSaving(false);
+              try {
+                const file = new File([attachmentBlob(attachment)], attachment.filename.replace(/[/\\]/g, ' '), { type: attachment.mimeType });
+                void upload(queries, drive, folder, file);
+              } catch (error) {
+                downloadFailed(error);
+              }
+            }}>{m['common.files.saveHere']()}</Button>
+          )}
+        />
+      )}
       {preview && (
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogContent className="flex w-auto max-w-[min(90vw,1100px)] flex-col gap-4 p-4">
@@ -290,6 +331,7 @@ const MailDisplay = ({ emailData, latest }: Props) => {
           : ''
       }`;
 
+  const original = useOriginalEmail();
   const printMail = async () => {
     try {
       await printHtmlDocument(
@@ -424,6 +466,14 @@ const MailDisplay = ({ emailData, latest }: Props) => {
               <Printer strokeWidth={1.8} />
               {m['common.mailDisplay.print']()}
             </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => void original.save(emailData.subject, [emailData])}>
+              <Download strokeWidth={1.8} />
+              {m['common.mail.saveEmail']()}
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => void original.show(emailData)}>
+              <FileCode strokeWidth={1.8} />
+              {m['common.mail.showOriginal']()}
+            </DropdownMenuItem>
             {attachments.length > 1 && (
               <DropdownMenuItem
                 onSelect={() => void downloadAll(emailData.subject, attachments)}
@@ -436,6 +486,7 @@ const MailDisplay = ({ emailData, latest }: Props) => {
         </DropdownMenu>
       </header>
 
+      {original.dialog}
       {invite && account && <InvitationCard account={account} invite={invite} />}
       {emailData.decodedBody && (
         <MailContent

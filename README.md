@@ -21,6 +21,9 @@ your Mac. You don't need an Emayler account, and your mail never passes through 
   sends itself later.
 - **Fast search** across everything on your Mac.
 - **Calendar and contacts**, with invitations you can answer inside the message.
+- **Files** from Dryve or your own WebDAV server, to attach, save and share.
+- **AI only if you want it.** Apple Intelligence on your Mac, your ChatGPT plan, or your own key
+  for Claude, OpenAI, Gemini or OpenRouter. It sums up threads and drafts replies. You send them.
 - **Snooze, send later, stars, labels, templates and notes.**
 - **Private by default.** Remote images and tracking pixels stay blocked until you allow them.
   No analytics, no crash reports.

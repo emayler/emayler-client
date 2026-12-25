@@ -7,6 +7,7 @@ import {
   CalendarClock,
   CalendarDays,
   FilePenLine,
+  Folder,
   Inbox,
   Info,
   Keyboard,
@@ -137,6 +138,17 @@ export const navigationConfig: Record<string, NavConfig> = {
         ],
       },
       {
+        title: 'People',
+        items: [
+          {
+            id: 'contacts',
+            title: m['common.calendar.contacts'](),
+            url: '/contacts',
+            icon: UsersRound,
+          },
+        ],
+      },
+      {
         title: 'Planning',
         items: [
           {
@@ -146,10 +158,10 @@ export const navigationConfig: Record<string, NavConfig> = {
             icon: CalendarDays,
           },
           {
-            id: 'contacts',
-            title: m['common.calendar.contacts'](),
-            url: '/contacts',
-            icon: UsersRound,
+            id: 'files',
+            title: m['common.files.title'](),
+            url: '/files',
+            icon: Folder,
           },
         ],
       },

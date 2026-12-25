@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.1.3 (December 2026)
+
+### Files
+- Keep your files next to your mail. Emayler accounts open Dryve; any account can connect a WebDAV server such as Nextcloud, ownCloud or one at home.
+- Attach from Files while writing, save attachments to Files, and send a Dryve file as a link. A file that is too large to attach offers the link by itself.
+- Dryve needs one approval in the browser for an account that is already signed in.
+
+### AI
+- Summaries, subject lines and shortened drafts return just that. With Apple Intelligence they could come back as a whole letter.
+- The AI settings match the rest of the app.
+
+### Mail and contacts
+- Contacts sit in the mail sidebar, below Trash, and the switcher now matches the Emayler web app.
+- Import contacts from vCard and CSV files, and export them.
+- Empty the Trash folder in one go.
+- Save a message as a file, and see the original email.
+
 ## 0.1.2 (December 2026)
 
 - The update notice now points to the right place: Settings, About, Updates. Corrected in all 21 languages.

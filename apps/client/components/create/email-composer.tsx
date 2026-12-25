@@ -27,6 +27,7 @@ import {
   ChevronDown,
   Clock,
   Forward,
+  Folder,
   Paperclip,
   PenLine,
   Reply,
@@ -85,6 +86,9 @@ const getAttachmentKey = (file: File) => {
   }
   return key;
 };
+import { attempt, linkUntil, upload } from '@/components/files/actions';
+import { PickDialog } from '@/components/files/dialogs';
+import { linkTo, openEntry, useDrives, type Drive } from '@/lib/files';
 import { TemplateButton } from './template-button';
 
 interface EmailComposerProps {
@@ -422,6 +426,13 @@ export function EmailComposer({
     : senderProblem(fromEmail || '', aliases);
   const senderBlocked = !sendersLoaded || !!senderIssue;
 
+  const drives = (useDrives().data ?? []).filter((d) => !d.approve);
+  const linkDrive = drives.find((d) => d.links);
+  const [picking, setPicking] = useState(false);
+  // A mail must not leave before the link it was given is in it.
+  const [linking, setLinking] = useState(0);
+  const addLinkRef = useRef<(drive: Drive, name: string, id: () => Promise<string | null>) => Promise<void>>(async () => {});
+
   const handleAttachment = useCallback(
     async (incoming: File[]) => {
       if (incoming && incoming.length > 0) {
@@ -440,6 +451,13 @@ export function EmailComposer({
               total: formatFileSize(total),
               limit: formatFileSize(limit),
             }),
+            linkDrive && {
+              duration: 20_000,
+              action: {
+                label: m['common.files.sendLink'](),
+                onClick: () => void addLinkRef.current(linkDrive, file.name, () => upload(queryClient, linkDrive, null, file)),
+              },
+            },
           );
         }
         if (newFiles.length === 0) return;
@@ -448,7 +466,7 @@ export function EmailComposer({
         await processAndSetAttachments(newOriginals, imageQuality, true);
       }
     },
-    [originalAttachments, processAndSetAttachments, imageQuality, getValues, forwardedAttachments],
+    [originalAttachments, processAndSetAttachments, imageQuality, getValues, forwardedAttachments, linkDrive, queryClient],
   );
 
   const removeAttachment = async (index: number) => {
@@ -629,7 +647,8 @@ export function EmailComposer({
 
   const handleSend = async (scheduleAt?: string) => {
     // In-flight send: ignore further Cmd+Enter/clicks (incl. the attachment warning).
-    if (sendGuard.held) return;
+    // A link or file on its way has to be in the mail first.
+    if (sendGuard.held || linking > 0) return;
     const values = getValues();
 
     if (
@@ -1053,6 +1072,21 @@ export function EmailComposer({
       )}
     </span>
   );
+  addLinkRef.current = async (drive, name, id) => {
+    setLinking((n) => n + 1);
+    await attempt(async () => {
+      const file = await id();
+      if (!file || editor.isDestroyed) return;
+      const { url, expires_at } = await linkTo(drive, file);
+      if (editor.isDestroyed) return;
+      editor.chain().focus().insertContent([
+        { type: 'text', text: name, marks: [{ type: 'link', attrs: { href: url } }] },
+        { type: 'text', text: ' ' },
+      ]).run();
+      toast.success(m['common.files.linkAdded'](), { description: linkUntil(expires_at) });
+    });
+    setLinking((n) => n - 1);
+  };
   const mode = replyContext?.mode;
   const modeLabel =
     mode === 'forward'
@@ -1064,7 +1098,7 @@ export function EmailComposer({
     setValue(field, emails);
     setHasUnsavedChanges(true);
   };
-  const sendBlocked = isLoading || settingsLoading || choosingAlias || senderBlocked;
+  const sendBlocked = isLoading || settingsLoading || choosingAlias || senderBlocked || linking > 0;
   const ready = toEmails.length > 0;
   // Answering one person, the headline already says who: the address row waits for a click.
   const addressed = !replyContext || mode !== 'reply' || showRecipients || toEmails.length !== 1;
@@ -1326,6 +1360,39 @@ export function EmailComposer({
             >
               <Paperclip className="size-[18px]" />
             </button>
+            {drives.length > 0 && (
+              <button
+                type="button"
+                className={iconButton}
+                title={m['common.files.attachFrom']()}
+                aria-label={m['common.files.attachFrom']()}
+                onClick={() => setPicking(true)}
+              >
+                <Folder className="size-[18px]" />
+              </button>
+            )}
+            {picking && drives.length > 0 && (
+              <PickDialog
+                title={m['common.files.attachFrom']()}
+                drives={drives}
+                onClose={() => setPicking(false)}
+                actions={(drive, entry) => (
+                  <>
+                    {drive.links && (
+                      <Button variant="secondary" disabled={!entry?.mine} onClick={() => {
+                        setPicking(false);
+                        void addLinkRef.current(drive, entry!.name, async () => entry!.id);
+                      }}>{m['common.files.sendLink']()}</Button>
+                    )}
+                    <Button disabled={!entry} onClick={() => {
+                      setPicking(false);
+                      setLinking((n) => n + 1);
+                      void attempt(async () => handleAttachment([await openEntry(drive, entry!)])).then(() => setLinking((n) => n - 1));
+                    }}>{m['common.files.attach']()}</Button>
+                  </>
+                )}
+              />
+            )}
             <TemplateButton
               editor={editor}
               subject={subjectInput}

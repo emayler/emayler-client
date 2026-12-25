@@ -1,5 +1,5 @@
-import { Building2, Cake, Mail, NotebookText, Pencil, Phone, Plus, Trash2, UsersRound, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { Building2, Cake, Ellipsis, Mail, NotebookText, Pencil, Phone, Plus, Trash2, UsersRound, X } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
 import { ConfirmDelete } from '@/components/calendar/confirm-delete';
@@ -11,12 +11,16 @@ import { ZenNavigation } from '@/components/mail/zen-navigation';
 import { BimiAvatar } from '@/components/ui/bimi-avatar';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { TitlebarDragRegion } from '@/components/ui/titlebar-drag-region';
 import { useTrafficLightInset } from '@/hooks/use-traffic-light-inset';
 import { useOpenComposer } from '@/lib/compose-dock';
-import { contactsIn, saveContact, type Contact } from '@/lib/dav/calendar';
+import { contactsIn, importContacts, saveContact, type Contact } from '@/lib/dav/calendar';
+import { csvFile, fileText, vcfFile } from '@/lib/dav/contact-files';
+import { CalendarError } from '@/lib/dav/ics';
 import type { Collection } from '@/lib/dav/client';
 import { removeItem, useDav } from '@/lib/dav/store';
+import { saveBlob } from '@/lib/save-blob';
 import { cn } from '@/lib/utils';
 import { m } from '@/paraglide/messages';
 
@@ -29,6 +33,9 @@ export function ContactsPage() {
   const [open, setOpen] = useState<Contact | null>(null);
   const [form, setForm] = useState<{ editing: Contact | null } | null>(null);
   const [deleting, setDeleting] = useState<Contact | null>(null);
+  const [target, setTarget] = useState<Collection | null>(null);
+  const [choosing, setChoosing] = useState(false);
+  const file = useRef<HTMLInputElement>(null);
   const compose = useOpenComposer();
   const inset = useTrafficLightInset();
   const q = query.trim().toLowerCase();
@@ -44,13 +51,45 @@ export function ContactsPage() {
     }
   };
 
+  const chooseFile = (book: Collection) => {
+    setTarget(book);
+    setChoosing(false);
+    file.current?.click();
+  };
+  const bringIn = async (book: Collection, chosen: File) => {
+    const note = toast.loading(m['common.calendar.addingContacts']());
+    try {
+      const { added, skipped } = await importContacts(book, await fileText(chosen));
+      toast.success(m['common.calendar.contactsAdded']({ count: added }), {
+        id: note, description: skipped ? m['common.calendar.contactsSkipped']({ count: skipped }) : undefined,
+      });
+    } catch (error) {
+      toast.error(error instanceof CalendarError ? m['common.calendar.badContacts']() : saveProblem(error), { id: note });
+    }
+  };
+
   return (
     <div className="cal cal-page">
+      <input ref={file} type="file" accept=".vcf,.vcard,.csv,text/vcard,text/csv" className="hidden" onChange={(e) => {
+        const chosen = e.target.files?.[0];
+        e.target.value = '';
+        if (chosen && target) void bringIn(target, chosen);
+      }} />
       <TitlebarDragRegion className={cn('shrink-0', inset ? 'h-9' : 'h-3')} />
       <header className="flex h-11 shrink-0 items-center gap-2 px-6 max-md:px-4">
         <ZenNavigation />
         <h1 className="text-2xl font-semibold tracking-[-0.03em] max-md:sr-only">{m['common.calendar.contacts']()}</h1>
         <TitlebarDragRegion className="min-w-2 flex-1 self-stretch" />
+        {books.length > 0 && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild><button type="button" className="cal-icon" aria-label={m['common.app.more']()}><Ellipsis size={20} strokeWidth={1.8} /></button></DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {writable.length > 0 && <DropdownMenuItem onSelect={() => (writable.length === 1 ? chooseFile(writable[0]!) : setChoosing(true))}>{m['common.calendar.importContacts']()}</DropdownMenuItem>}
+              <DropdownMenuItem disabled={contacts.length === 0} onSelect={() => saveBlob(new Blob([vcfFile(contacts.map((c) => c.item.text))], { type: 'text/vcard' }), 'contacts.vcf')}>{m['common.calendar.exportVcard']()}</DropdownMenuItem>
+              <DropdownMenuItem disabled={contacts.length === 0} onSelect={() => saveBlob(new Blob([csvFile(contacts)], { type: 'text/csv' }), 'contacts.csv')}>{m['common.calendar.exportCsv']()}</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
         {writable.length > 0 && <Button size="sm" className="h-10 max-md:w-10 max-md:px-0" aria-label={m['common.calendar.newContact']()} onClick={() => setForm({ editing: null })}><Plus strokeWidth={2} /><span className="max-md:hidden">{m['common.calendar.newContact']()}</span></Button>}
       </header>
       {empty ? (
@@ -100,9 +139,30 @@ export function ContactsPage() {
           </DialogContent>
         </Dialog>
       )}
+      {choosing && <ChooseBook books={writable} onClose={() => setChoosing(false)} onChoose={chooseFile} />}
       {form && <ContactForm books={writable} editing={form.editing} onClose={() => setForm(null)} />}
       {deleting && <ConfirmDelete title={m['common.calendar.deleteContactTitle']()} body={deleting.name || deleting.address || ''} onClose={() => setDeleting(null)} onConfirm={() => void remove(deleting)} />}
     </div>
+  );
+}
+
+function ChooseBook({ books, onClose, onChoose }: { books: Collection[]; onClose: () => void; onChoose: (book: Collection) => void }) {
+  const [url, setUrl] = useState(books[0]!.url);
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent aria-describedby={undefined} className="cal max-w-[400px]">
+        <DialogTitle>{m['common.calendar.importContacts']()}</DialogTitle>
+        <div className="mt-4" role="radiogroup" aria-label={m['common.calendar.addressBook']()}>
+          {books.map((b) => (
+            <label key={b.url} className="cal-pick">
+              <input type="radio" name="address-book" checked={b.url === url} onChange={() => setUrl(b.url)} />
+              <span className="min-w-0 truncate">{b.name}</span>
+            </label>
+          ))}
+        </div>
+        <div className="cal-actions"><Button onClick={() => onChoose(books.find((b) => b.url === url) ?? books[0]!)}>{m['common.calendar.chooseFile']()}</Button></div>
+      </DialogContent>
+    </Dialog>
   );
 }
 

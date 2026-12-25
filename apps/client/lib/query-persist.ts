@@ -12,6 +12,7 @@ export const isSessionQueryKey = (queryKey: readonly unknown[]) =>
 /**
  * The persister re-serializes the whole dehydrated cache to IndexedDB on every cache
  * change (throttled ~5s) on the main thread, so keep the snapshot small:
+ * - never persist file listings (they belong to the server and are read again when opened)
  * - never persist processed bodies / attachments (large, cheap to refetch)
  * - never persist the infinite mail lists (the bulk of the cache; a cold start refetches
  *   them locally in milliseconds, then rows render from their summaries)
@@ -24,7 +25,7 @@ export const isSessionQueryKey = (queryKey: readonly unknown[]) =>
 export const shouldPersistQuery: typeof defaultShouldDehydrateQuery = (query) => {
   if (isSessionQueryKey(query.queryKey)) return false;
   if (!defaultShouldDehydrateQuery(query)) return false;
-  if (query.queryKey[0] === 'email-content') return false;
+  if (query.queryKey[0] === 'email-content' || query.queryKey[0] === 'files') return false;
   if (isTrpcPath(query.queryKey, 'mail', 'getMessageAttachments')) return false;
   if (
     isTrpcPath(query.queryKey, 'mail', 'listThreads') ||

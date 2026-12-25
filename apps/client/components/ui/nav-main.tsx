@@ -170,7 +170,7 @@ export function NavMain({ items }: NavMainProps) {
     <SidebarGroup className={`py-0 md:px-0`}>
       <SidebarMenu className="gap-0">
         {items.map((section) => {
-          const destructiveSection = section.items.some((item) => item.destructive);
+          const apart = section.title === 'People' || section.items.some((item) => item.destructive);
           return (
           <Collapsible
             key={section.title}
@@ -178,7 +178,7 @@ export function NavMain({ items }: NavMainProps) {
             className="group/collapsible"
           >
             <SidebarMenuItem>
-              {destructiveSection && <div className="h-3.5" aria-hidden />}
+              {apart && <div className="h-3.5" aria-hidden />}
               <div className="z-local space-y-px">
                 {section.items.map((item) => (
                   <NavItem
@@ -195,7 +195,7 @@ export function NavMain({ items }: NavMainProps) {
           </Collapsible>
           );
         })}
-        {pathname.startsWith('/mail') && (
+        {/^\/(mail|contacts)/.test(pathname) && (
           <Collapsible defaultOpen={true} className={`group/collapsible flex-col transition-opacity duration-75 group-data-[state=collapsed]:hidden ${mountShown ? '' : 'opacity-0'}`}>
             <SidebarMenuItem className="mt-5 mb-4">
               <div className="mb-0.5 flex h-8 items-center justify-between pr-0.5 pl-[9px]">
@@ -275,7 +275,8 @@ function NavItem(item: NavItemProps & { href: string }) {
             <p className="min-w-0 flex-1 truncate text-sm transition-opacity duration-75 group-data-[state=collapsed]:hidden group-data-[collapsible=icon]:hidden">
               {item.title}
             </p>
-            {stats &&
+            {/* A mail folder can be called Contacts too; its count is not this row's. */}
+            {stats && item.id !== 'contacts' &&
               (() => {
                 // Count labels are engine-side UPPERCASE folder names; config
                 // ids are lowercase and pluralized (drafts). Alias-cover both.

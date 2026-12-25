@@ -87,7 +87,7 @@ interface Row {
 }
 
 // Every <response>, with the properties the server did find.
-function rows(reply: DavReply, base: string): Row[] {
+export function rows(reply: Pick<DavReply, 'body'>, base: string): Row[] {
   const xml = new DOMParser().parseFromString(reply.body, 'application/xml');
   return [...xml.getElementsByTagNameNS(DAV, 'response')].flatMap((response) => {
     const href = response.getElementsByTagNameNS(DAV, 'href')[0]?.textContent?.trim();

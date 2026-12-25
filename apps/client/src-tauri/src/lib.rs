@@ -7,6 +7,7 @@ mod dav;
 mod emayler;
 mod events;
 mod mac;
+mod files;
 mod mail_settings;
 mod mailto;
 /// Typed IPC surface. Public so the integration tests can drive the same
@@ -1142,7 +1143,10 @@ pub fn run() {
             mac::event_alert,
             dav::dav_servers, dav::dav_request, dav::dav_connect, dav::dav_disconnect,
             emayler::emayler_offers,
-            mail_settings::mail_settings
+            mail_settings::mail_settings,
+            files::dryve, files::dryve_part,
+            files::webdav_servers, files::webdav_request, files::webdav_connect, files::webdav_disconnect,
+            files::webdav_put, files::files_open, files::files_save
         ])
         .build(tauri::generate_context!())
         .map(|app| {

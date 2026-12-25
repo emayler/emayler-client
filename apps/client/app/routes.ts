@@ -19,6 +19,7 @@ export default [
     ),
     route('/calendar', '(routes)/calendar/page.tsx'),
     route('/contacts', '(routes)/contacts/page.tsx'),
+    route('/files', '(routes)/files/page.tsx'),
     layout(
       '(routes)/settings/layout.tsx',
       prefix('/settings', [

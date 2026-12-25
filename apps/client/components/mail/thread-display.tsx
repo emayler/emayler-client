@@ -12,6 +12,7 @@ import {
   Forward,
   Inbox,
   MailX,
+  Download,
   Printer,
   ReplyAll,
   ShieldAlert,
@@ -63,6 +64,7 @@ import { buildPrintDocument, printHtmlDocument } from '@/lib/sandboxed-email';
 import { useParams } from 'react-router';
 
 import { NotesPanel } from './note-panel';
+import { useOriginalEmail } from './original-email';
 import { cn, FOLDERS } from '@/lib/utils';
 import { useMine } from '@/components/calendar/answer';
 import { settingsProblem, useBlockSender } from '@/lib/mail-settings';
@@ -350,7 +352,11 @@ export function ThreadDisplay() {
     handleNext();
   }, [handleNext, id, currentIndex]);
 
-  useHotkeys('escape', handleClose, hotkeyOptions);
+  useHotkeys('escape', handleClose, {
+    ...hotkeyOptions,
+    // An open menu or dialog has already used this key press to close itself.
+    ignoreEventWhen: (event) => event.defaultPrevented,
+  });
   useHotkeys('arrowup', handlePrevious, {
     ...hotkeyOptions,
     preventDefault: true,
@@ -415,6 +421,7 @@ export function ThreadDisplay() {
 
   // Printing shares the escaped-metadata/sanitized-body builder in
   // lib/sandboxed-email.ts; see docs/SECURITY_MODEL.md.
+  const original = useOriginalEmail();
   const printThread = async () => {
     try {
       await printHtmlDocument(
@@ -578,6 +585,17 @@ export function ThreadDisplay() {
                           <DropdownMenuItem onSelect={() => void printThread()}>
                             <Printer strokeWidth={1.8} />
                             {m['common.threadDisplay.printThread']()}
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            onSelect={() =>
+                              void original.save(
+                                emailData.latest?.subject ?? '',
+                                emailData.messages.filter((message) => !message.isDraft),
+                              )
+                            }
+                          >
+                            <Download strokeWidth={1.8} />
+                            {m['common.mail.saveConversation']()}
                           </DropdownMenuItem>
                           {!isInSpam && !isInBin && (
                             <DropdownMenuItem onSelect={() => moveThreadTo('spam')}>

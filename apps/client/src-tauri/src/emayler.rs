@@ -269,7 +269,7 @@ async fn exchange(config: &Config, params: &[(&str, &str)]) -> Result<Tokens> {
     }
     Ok(t)
 }
-/// Whether Emayler serves this part to the app yet: "mail:dav" or "mail:settings".
+/// Whether Emayler serves this part to the app yet: "mail:dav", "mail:settings" or "mail:dryve".
 #[tauri::command]
 pub async fn emayler_offers(scope: String) -> Result<bool> {
     let config: Config = client()?
@@ -319,7 +319,7 @@ pub async fn emayler_login(
     let mut url = Url::parse("https://app.emayler.com/oauth/authorize").map_err(|_| LOGIN)?;
     let mut scope = "mail:config mail:imap mail:smtp mail:aliases".to_owned();
     // Asking for one an older server does not know would refuse the whole sign-in.
-    for optional in ["mail:dav", "mail:settings"] {
+    for optional in ["mail:dav", "mail:settings", "mail:dryve"] {
         if config.optional_scopes.iter().any(|s| s == optional) {
             scope.push(' ');
             scope.push_str(optional);

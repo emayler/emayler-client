@@ -2108,8 +2108,30 @@ impl Storage {
         Ok(u64::try_from(updated).unwrap_or(0))
     }
 
-    /// Deletes a thread that is already in the bin, and queues an IMAP
-    /// expunge for the server copies. Mail anywhere else is refused:
+    /// Deletes everything in the bin, whether or not newer mail of the same
+    /// conversation is elsewhere. Returns how many conversations it touched.
+    pub fn empty_trash(&self, account_id: &str) -> StorageResult<usize> {
+        require_nonempty("account_id", account_id)?;
+        let in_trash = folder_fragment("trash", &mut String::new);
+        let thread_ids: Vec<String> = {
+            let conn = self.lock()?;
+            let mut stmt = conn.prepare(&format!(
+                "SELECT DISTINCT m.thread_id FROM messages m \
+                 JOIN mailboxes mb ON mb.id = m.mailbox_id \
+                 WHERE m.account_id = ?1 AND {in_trash}"
+            ))?;
+            let rows = stmt.query_map(params![account_id], |row| row.get(0))?;
+            rows.collect::<Result<_, rusqlite::Error>>()?
+        };
+        for thread_id in &thread_ids {
+            self.expunge_thread(account_id, thread_id)?;
+        }
+        Ok(thread_ids.len())
+    }
+
+    /// Deletes a thread's messages that are in the bin, and queues an IMAP
+    /// expunge for the server copies. Its messages in other folders stay,
+    /// and a thread with nothing in the bin is refused:
     /// ordinary delete still moves to the bin. A pending move into the
     /// bin for these UIDs is dropped so it cannot land a copy in Trash
     /// after the expunge. The queued payload keeps the RFC Message-IDs
@@ -2118,39 +2140,45 @@ impl Storage {
     pub fn expunge_thread(&self, account_id: &str, thread_id: &str) -> StorageResult<u64> {
         require_nonempty("account_id", account_id)?;
         require_nonempty("thread_id", thread_id)?;
-        let folder = self.effective_folder_label(account_id, thread_id)?;
-        if folder.as_deref() != Some("TRASH") {
-            return Err(StorageError::InvalidInput(
-                "Only mail already in the bin can be deleted forever.".into(),
-            ));
-        }
-        let locations = self.thread_locations(account_id, &[thread_id.to_string()])?;
         let trash_path = self
             .system_mailbox_path(account_id, "TRASH")
             .unwrap_or_default();
         let mut groups: std::collections::BTreeMap<(String, u64), Vec<u32>> =
             std::collections::BTreeMap::new();
-        for (mailbox, validity, uid) in locations {
-            groups.entry((mailbox, validity)).or_default().push(uid);
-        }
-        let target_uids: std::collections::HashSet<u32> =
-            groups.values().flatten().copied().collect();
+        let in_trash = folder_fragment("trash", &mut String::new);
+        let mut row_ids: Vec<String> = Vec::new();
+        let mut message_ids: Vec<String> = Vec::new();
 
         let mut conn = self.lock()?;
         let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
-        let message_ids: Vec<String> = {
-            let mut stmt = tx.prepare(
-                "SELECT message_id FROM messages \
-                 WHERE account_id = ?1 AND thread_id = ?2 \
-                   AND message_id IS NOT NULL AND message_id != ''",
-            )?;
-            let collected = stmt
-                .query_map(params![account_id, thread_id], |row| {
-                    row.get::<_, String>(0)
-                })?
-                .collect::<Result<Vec<String>, rusqlite::Error>>()?;
-            collected
-        };
+        {
+            let mut stmt = tx.prepare(&format!(
+                "SELECT m.id, coalesce(m.message_id, ''), mb.name, mb.uidvalidity, m.uid \
+                 FROM messages m JOIN mailboxes mb ON mb.id = m.mailbox_id \
+                 WHERE m.account_id = ?1 AND m.thread_id = ?2 AND {in_trash} \
+                 ORDER BY mb.name, m.uid"
+            ))?;
+            let mut rows = stmt.query(params![account_id, thread_id])?;
+            while let Some(row) = rows.next()? {
+                row_ids.push(row.get(0)?);
+                let message_id: String = row.get(1)?;
+                if !message_id.is_empty() {
+                    message_ids.push(message_id);
+                }
+                let validity: i64 = row.get(3)?;
+                let validity = u64::try_from(validity)
+                    .map_err(|_| rusqlite::Error::IntegralValueOutOfRange(3, validity))?;
+                groups
+                    .entry((row.get(2)?, validity))
+                    .or_default()
+                    .push(row.get(4)?);
+            }
+        }
+        if row_ids.is_empty() {
+            return Err(StorageError::InvalidInput(
+                "Only mail already in the bin can be deleted forever.".into(),
+            ));
+        }
         let pending: Vec<(i64, String)> = {
             let mut stmt = tx.prepare(
                 "SELECT id, payload_json FROM outbox \
@@ -2167,18 +2195,15 @@ impl Storage {
             let Ok(value) = serde_json::from_str::<serde_json::Value>(&payload) else {
                 continue;
             };
-            let overlaps = value
-                .get("uids")
-                .and_then(|uids| uids.as_array())
-                .is_some_and(|uids| {
-                    uids.iter().any(|uid| {
-                        uid.as_u64().is_some_and(|n| {
-                            u32::try_from(n)
-                                .ok()
-                                .is_some_and(|n| target_uids.contains(&n))
-                        })
+            // UIDs repeat across folders, so the folder has to match too.
+            let overlaps = value["uids"].as_array().is_some_and(|uids| {
+                uids.iter().filter_map(|uid| uid.as_u64()).any(|uid| {
+                    groups.iter().any(|((mailbox, _), mine)| {
+                        value["mailbox"].as_str() == Some(mailbox.as_str())
+                            && mine.iter().any(|m| u64::from(*m) == uid)
                     })
-                });
+                })
+            });
             if overlaps {
                 tx.execute(
                     "DELETE FROM outbox WHERE id = ?1 AND state IN ('queued', 'failed')",
@@ -2204,10 +2229,10 @@ impl Storage {
                 params![payload.to_string(), account_id, now],
             )?;
         }
-        let deleted = tx.execute(
-            "DELETE FROM messages WHERE account_id = ?1 AND thread_id = ?2",
-            params![account_id, thread_id],
-        )?;
+        for id in &row_ids {
+            tx.execute("DELETE FROM messages WHERE id = ?1", params![id])?;
+        }
+        Self::delete_summary_on(&tx, account_id, thread_id)?;
         tx.execute(
             "DELETE FROM threads WHERE account_id = ?1 AND id = ?2 \
              AND NOT EXISTS (SELECT 1 FROM messages \
@@ -2215,7 +2240,7 @@ impl Storage {
             params![account_id, thread_id],
         )?;
         tx.commit()?;
-        Ok(u64::try_from(deleted).unwrap_or(0))
+        Ok(row_ids.len() as u64)
     }
 
     /// Resolves the IMAP path of a system mailbox for a canonical

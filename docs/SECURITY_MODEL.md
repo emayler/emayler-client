@@ -62,6 +62,7 @@ Settings → Privacy can enable a primary password. Argon2id derives the vault k
 - SMTP: 465 implicit TLS, 587 STARTTLS; same rule.
 - Autoconfig/discovery fetches (autoconfig.<domain>, autodiscover.<domain>) over HTTPS only; results must specify TLS ports or be rejected (T13).
 - [Temporary alias creation](TEMPORARY_ALIASES.md) uses a native HTTPS POST to `https://api.emayler.com/v1/mail-client/temp-aliases` with redirects disabled. Rust retrieves the mailbox password from the OS credential store. The interface receives the resulting address or an error.
+- Files talks to Emayler's server, the storage it names, and the WebDAV servers someone connects. Only the main window may ask. HTTPS is required, redirects are not followed by the native side, and a WebDAV password (kept in the Keychain) is sent only to the host and port it was entered for. Storage links stay on the native side and are fetched without the sign-in. Saved files go to Downloads under a safe name, never over an existing file, and carry the macOS quarantine mark. OpenMayl never opens them.
 - Automatic macOS update checks contact GitHub for the public latest.json manifest. GitHub receives network request metadata, including IP address. No mailbox credentials or mail content are included. Disable automatic checks in Settings → General. Installation requires a user action and a signed version matching the manifest.
 
 ## Database

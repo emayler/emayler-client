@@ -341,6 +341,14 @@ export const mailRouter = router({
     .input(z.object({ ids: z.string().array() }))
     .output(z.object({ success: z.boolean() }))
     .mutation(() => notImplemented()),
+  emptyTrash: procedure
+    .output(z.object({ count: z.number() }))
+    .mutation(() => notImplemented()),
+  /** The untouched message, base64; null when it can no longer be found. */
+  getOriginal: procedure
+    .input(z.object({ messageId: z.string() }))
+    .output(z.object({ raw: z.string().nullable() }))
+    .query(() => notImplemented()),
   bulkArchive: procedure
     .input(z.object({ ids: z.string().array() }))
     .output(z.void())

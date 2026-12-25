@@ -7,10 +7,10 @@ export const actions = {
     'Write a natural reply to the original email as a short plain-text message: a greeting line, then 2 to 4 short paragraphs with a blank line between them, then a closing phrase such as Best regards on its own line. Follow any notes in my draft. Reply in the language of the original email. If it is a newsletter, automated or marketing message, keep the reply brief and natural, not an essay. Do not write a name after the closing phrase and do not use placeholders.',
   ],
   brief: ['Short reply', 'Reply in one or two plain-text sentences after a greeting line, in the language of the original email. Follow any notes in my draft. Do not write a signature, a name or placeholders.'],
-  write: ['Write', 'Write an email based on my notes.'],
+  write: ['Write', 'Write an email based on my notes: a greeting line, then short paragraphs with a blank line between them, then a closing phrase on its own line. Do not write a subject.'],
   polish: ['Polish', 'Polish only my draft. Preserve my tone and meaning.'],
   shorten: ['Shorten', 'Shorten only my draft. Keep the important details.'],
-  subject: ['Subject', 'Write a subject line for my draft.'],
+  subject: ['Subject', 'Write one short subject line for my draft. Return only that line.'],
   summarize: ['Summarize', 'Give up to three short bullets, one per line. Lead with the latest request or decision, then any deadline and next step. Use only stated facts. Omit subject, headings, repetition and greetings.'],
   tasks: [
     'Action items',

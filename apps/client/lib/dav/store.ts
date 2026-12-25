@@ -157,6 +157,34 @@ export async function putItem(collection: Collection, item: Item | null, uid: st
   }
 }
 
+/** Adds many new entries. The server is asked for the result once, at the end. */
+export async function addItems(collection: Collection, entries: { uid: string; text: string }[]): Promise<{ added: number; refused: number }> {
+  const client = davClient(collection.account, collection.kind);
+  const saved: Item[] = [];
+  const queue = [...entries];
+  let refused = 0;
+  let stopped: unknown;
+  const work = async () => {
+    for (let entry = queue.shift(); entry && !stopped; entry = queue.shift()) {
+      // Some servers refuse unusual characters in a file name.
+      const name = /^[\w.@-]{1,100}$/.test(entry.uid) ? entry.uid : crypto.randomUUID();
+      const url = `${collection.url}${encodeURIComponent(name)}.${collection.kind === 'calendars' ? 'ics' : 'vcf'}`;
+      try {
+        saved.push({ url, etag: await client.put(url, entry.text, null), text: entry.text });
+      } catch (error) {
+        // One entry the server will not take does not stop the rest.
+        if (error instanceof DavError && (error.code === 'failed' || error.code === 'gone')) refused++;
+        else stopped = error;
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: 4 }, work));
+  if (saved.length) replace(collection.url, (items) => [...items, ...saved]);
+  if (stopped) throw stopped;
+  if (refused && !saved.length) throw new DavError('failed');
+  return { added: saved.length, refused };
+}
+
 export async function removeItem(collection: Collection, item: Item): Promise<void> {
   try {
     await davClient(collection.account, collection.kind).remove(item.url, item.etag);

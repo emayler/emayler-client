@@ -1011,6 +1011,17 @@ async fn fetch_attachments_via_imap_bounded(
     record: &mail_storage::MessageRecord,
     timeout: Duration,
 ) -> Result<Option<Vec<mail_core::Attachment>>, String> {
+    let raw = fetch_raw_via_imap(state, record, timeout).await?;
+    Ok(raw.map(|raw| mail_protocol::mime::parse(&raw, &record.account_id).attachments))
+}
+
+/// The message as the server holds it, for mail whose local copy was too
+/// large to keep or was cleared to free space.
+async fn fetch_raw_via_imap(
+    state: &AppState,
+    record: &mail_storage::MessageRecord,
+    timeout: Duration,
+) -> Result<Option<Vec<u8>>, String> {
     let Some(settings) = state
         .storage
         .get_imap_settings(&record.account_id)
@@ -1056,13 +1067,12 @@ async fn fetch_attachments_via_imap_bounded(
         }
         let fetched = conn.uid_fetch_raw(&[record.uid as u32]).await.ok()?;
         let _ = conn.logout().await;
-        let raw = fetched.into_iter().next()?.body?;
-        Some(mail_protocol::mime::parse(&raw, &record.account_id).attachments)
+        fetched.into_iter().next()?.body
     };
     match tokio::time::timeout(timeout, fetch).await {
         Ok(fetched) => Ok(fetched),
         Err(_) => Err(format!(
-            "attachment download timed out after {} seconds",
+            "download timed out after {} seconds",
             timeout.as_secs()
         )),
     }
@@ -2115,6 +2125,14 @@ pub async fn dispatch(
                     .map_err(|e| engine(path, e))?;
             }
             Ok(serde_json::json!({ "success": true }))
+        }
+        "mail.emptyTrash" => {
+            let account = state.active_account()?;
+            let count = state
+                .storage
+                .empty_trash(&account)
+                .map_err(|e| engine(path, e))?;
+            Ok(serde_json::json!({ "count": count }))
         }
         "mail.syncStatus" => {
             // Mock/upstream shape read by lib/mailbox-sync-view.ts. The
@@ -3451,6 +3469,42 @@ pub async fn dispatch(
                 None => Ok(serde_json::json!([])),
             }
         }
+        "mail.getOriginal" => {
+            // { messageId } -> { raw }: the untouched message, base64, or
+            // null when neither this Mac nor the server has it.
+            #[derive(serde::Deserialize)]
+            #[serde(rename_all = "camelCase")]
+            struct In {
+                message_id: String,
+            }
+            let in_: In = serde_json::from_value(input).map_err(|e| invalid(path, e))?;
+            let account = state.active_account()?;
+            let storage = &*state.storage;
+            let record = storage
+                .get_message_for_account(&account, &in_.message_id)
+                .map_err(|e| engine(path, e))?;
+            let Some(record) = record else {
+                return Ok(serde_json::json!({ "raw": null }));
+            };
+            let stored = storage
+                .get_blob(&record.id)
+                .map_err(|e| engine(path, e))?
+                .and_then(|blob| blob.raw_mime)
+                .filter(|raw| !raw.is_empty());
+            let raw = match stored {
+                Some(raw) => Some(raw),
+                None => fetch_raw_via_imap(state, &record, ATTACHMENT_FETCH_TIMEOUT)
+                    .await
+                    .map_err(|message| IpcError::Engine {
+                        procedure: path.into(),
+                        message,
+                    })?,
+            };
+            use base64::Engine as _;
+            Ok(serde_json::json!({
+                "raw": raw.map(|raw| base64::engine::general_purpose::STANDARD.encode(raw)),
+            }))
+        }
         "bimi.getByEmail" => {
             // BimiAvatar tolerates errors via its fallback image, but the
             // mock contract is a successful empty record; returning it
@@ -4656,6 +4710,7 @@ pub async fn dispatch(
                     .delete_account(&account.id)
                     .map_err(|e| engine(path, e))?;
             }
+            crate::files::forget_all(state);
             let _prefs_guard = PREFS_LOCK.lock().await;
             let _ = storage
                 .delete_setting("userSettings")

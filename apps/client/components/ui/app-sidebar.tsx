@@ -48,7 +48,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
     const currentSection = section?.[0] || 'mail';
     // Nothing but the switcher leads to these, and they have no menu of their own.
-    if (/^\/(calendar|contacts)/.test(location.pathname)) return { currentSection: 'planning', navItems: [] };
+    if (/^\/(calendar|files)/.test(location.pathname)) return { currentSection: 'planning', navItems: [] };
     if (navigationConfig[currentSection]) {
       const items = navigationConfig[currentSection].sections.filter((s) => s.title !== 'Planning').map(section => ({
         ...section, items: section.items.filter(item => item.id !== 'unified' || (accounts?.connections.length ?? 0) > 1).map(item => ({...item})),

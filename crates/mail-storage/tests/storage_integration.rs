@@ -977,6 +977,41 @@ fn permanent_delete_replaces_a_pending_move_into_the_bin() {
 }
 
 #[test]
+fn empty_trash_leaves_everything_outside_the_bin() {
+    let (_dir, storage) = open_seeded();
+    let mut trash = Mailbox::new("mb-trash", "acc-1", "Trash", 1001);
+    trash.special_use = Some("\\Trash".to_string());
+    storage.upsert_mailbox(&trash).expect("trash mailbox");
+    // An old message of a conversation whose newer mail is in the inbox.
+    let mut old = base_message("1001-501", "2020-01-10T10:00:00Z");
+    old.message_id = Some("<old@example.com>".to_string());
+    storage
+        .upsert_parsed_message("acc-1", "mb-trash", "thread-b", 501, &old)
+        .expect("binned message");
+    // A pending move of another conversation, with the same UID elsewhere.
+    let other = base_message("1001-777", "2026-01-11T10:00:00Z");
+    let inbox = storage.get_message("1001-103").expect("get").expect("row").mailbox_id;
+    storage
+        .upsert_parsed_message("acc-1", &inbox, "thread-other", 501, &other)
+        .expect("inbox message");
+    storage
+        .move_thread("acc-1", "thread-other", "ARCHIVE")
+        .expect("archive");
+
+    assert_eq!(storage.empty_trash("acc-1").expect("empty"), 1);
+    assert!(storage.get_message("1001-501").expect("get").is_none());
+    assert!(storage.get_message("1001-103").expect("get").is_some());
+    let queued = storage.list_outbox(Some("queued")).expect("outbox");
+    let find = |kind: &str| queued.iter().find(|e| e.kind.as_deref() == Some(kind));
+    assert!(find("move").is_some(), "the archive move still runs");
+    let payload: serde_json::Value =
+        serde_json::from_str(&find("expunge").expect("expunge").payload_json).expect("payload");
+    assert_eq!(payload["uids"], serde_json::json!([501]));
+    assert_eq!(payload["messageIds"], serde_json::json!(["<old@example.com>"]));
+    assert_eq!(storage.empty_trash("acc-1").expect("again"), 0);
+}
+
+#[test]
 fn spam_destination_prefers_mapped_quarantine_over_name_fallback() {
     let (_dir, storage) = open_seeded();
     assert_eq!(storage.system_mailbox_for_label("acc-1", "SPAM"), None);

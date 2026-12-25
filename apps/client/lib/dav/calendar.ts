@@ -2,7 +2,8 @@
 import type { Collection, Item } from './client';
 import { applyOverrides, expandOccurrences, rruleFromString } from './ics';
 import { joinIcs, readDavContact, readDavEvent, splitIcs, withGuestsTold, writeDavContact, writeDavEvent, type DavAttendee, type DavContact, type DavEvent } from './resource';
-import { putItem } from './store';
+import { addItems, putItem } from './store';
+import { readContactFile } from './contact-files';
 
 const DAY = 86_400_000;
 export const localZone = (): string => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
@@ -98,14 +99,8 @@ export async function saveEvent(calendar: Collection, editing: CalendarEvent | n
 /** Adds a file's events. Ones already in the calendar are left alone. */
 export async function importIcs(calendar: Collection, file: string): Promise<number> {
   const have = new Set(calendar.items.map((i) => readOnce(events, i, () => readDavEvent(i.text, localZone()))?.uid));
-  let added = 0;
-  for (const text of splitIcs(file)) {
-    const { uid } = readDavEvent(text, localZone());
-    if (have.has(uid)) continue;
-    await putItem(calendar, null, uid, text);
-    added++;
-  }
-  return added;
+  const fresh = splitIcs(file).map((text) => ({ uid: readDavEvent(text, localZone()).uid, text })).filter((e) => !have.has(e.uid));
+  return (await addItems(calendar, fresh)).added;
 }
 export const exportIcs = (calendar: Collection): string => joinIcs(calendar.items.map((i) => i.text));
 
@@ -121,6 +116,20 @@ export function contactsIn(collections: Collection[]): Contact[] {
 export async function saveContact(book: Collection, editing: Contact | null, input: Omit<DavContact, 'uid'>): Promise<void> {
   const uid = editing?.uid || crypto.randomUUID();
   await putItem(book, editing?.item ?? null, uid, writeDavContact({ ...input, uid }, editing?.item.text ?? null));
+}
+
+/** Adds a file's contacts. People already in the address book are left alone. */
+export async function importContacts(book: Collection, file: string): Promise<{ added: number; skipped: number }> {
+  const { cards: read, unread } = readContactFile(file);
+  const keys = (c: DavContact) => [`uid ${c.uid}`, c.address ? `mail ${c.address}` : `person ${c.name} ${c.phone.replace(/\D/g, '')}`.toLowerCase()];
+  const have = new Set(contactsIn([book]).flatMap(keys));
+  const fresh = read.filter((c) => {
+    if (keys(c).some((k) => have.has(k))) return false;
+    keys(c).forEach((k) => have.add(k));
+    return true;
+  });
+  const { added, refused } = await addItems(book, fresh);
+  return { added, skipped: unread + read.length - fresh.length + refused };
 }
 
 /** Reminders whose moment fell after `since`, for events not over yet. */

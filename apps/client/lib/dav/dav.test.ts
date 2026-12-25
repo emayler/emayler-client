@@ -1,41 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { contactsIn, dueReminders, exportIcs, importIcs, occurrencesIn, saveContact, saveEvent } from './calendar';
+import { contactsIn, dueReminders, exportIcs, importContacts, importIcs, occurrencesIn, saveContact, saveEvent } from './calendar';
 import { readDavEvent } from './resource';
 import { davState, resetDav, syncDav } from './store';
+import { Parser } from './test-xml';
 
 const kept = new Map<string, unknown>();
 vi.mock('idb-keyval', () => ({ get: async (k: string) => kept.get(k), set: async (k: string, v: unknown) => void kept.set(k, v) }));
 
-// Node has no XML reader; this one covers what the sync code asks of it.
-class El {
-  children: El[] = [];
-  text = '';
-  constructor(readonly ns: string, readonly name: string, readonly attrs: Record<string, string>) {}
-  get textContent(): string { return this.text + this.children.map((c) => c.textContent).join(''); }
-  getAttribute(n: string) { return this.attrs[n] ?? null; }
-  getElementsByTagNameNS(ns: string, name: string): El[] {
-    return this.children.flatMap((c) => [...(c.ns === ns && c.name === name ? [c] : []), ...c.getElementsByTagNameNS(ns, name)]);
-  }
-}
-class Parser {
-  parseFromString(xml: string) {
-    const root = new El('', '', {});
-    const spaces: Record<string, string> = {};
-    const stack = [root];
-    const plain = (s: string) => s.replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n))).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
-    for (const [, close, tag, attrs, self, text] of xml.replace(/<\?.*?\?>/, '').matchAll(/<(\/?)([\w:-]+)([^>]*?)(\/?)>|([^<]+)/g)) {
-      if (text !== undefined) { stack.at(-1)!.text += plain(text); continue; }
-      if (close) { stack.pop(); continue; }
-      const found = Object.fromEntries([...attrs!.matchAll(/([\w:-]+)="([^"]*)"/g)].map((a) => [a[1]!, a[2]!]));
-      for (const [k, v] of Object.entries(found)) if (k.startsWith('xmlns:')) spaces[k.slice(6)] = v;
-      const [prefix, name] = tag!.split(':') as [string, string];
-      const el = new El(spaces[prefix] ?? '', name, found);
-      stack.at(-1)!.children.push(el);
-      if (!self) stack.push(el);
-    }
-    return root;
-  }
-}
 vi.stubGlobal('DOMParser', Parser);
 
 const month = () => [new Date(Date.now() - 20 * 86_400_000), new Date(Date.now() + 20 * 86_400_000)] as const;
@@ -98,6 +69,15 @@ describe('calendar and contacts sync', () => {
     await saveContact(calendar('Contacts'), null, { name: 'Ana', address: null, organization: '', phone: '555', notes: '', birthday: null });
     await syncDav();
     expect(contactsIn(davState().collections).find((c) => c.name === 'Ana')).toMatchObject({ phone: '555', address: null });
+  });
+
+  it('adds the people in a file once', async () => {
+    const file = `${contactsIn(davState().collections).map((c) => c.item.text).join('')}BEGIN:VCARD\r\nVERSION:3.0\r\nFN:New Person\r\nEMAIL:new@example.com\r\nEND:VCARD\r\n`;
+    const had = contactsIn([calendar('Contacts')]).length;
+    expect((await importContacts(calendar('Contacts'), file)).added).toBeGreaterThan(0);
+    await syncDav();
+    expect(contactsIn([calendar('Contacts')]).length).toBeGreaterThan(had);
+    expect((await importContacts(calendar('Contacts'), file)).added).toBe(0);
   });
 
   it('reminds once, on time, and not for events that are over', () => {

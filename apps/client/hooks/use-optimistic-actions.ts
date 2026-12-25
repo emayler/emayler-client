@@ -149,6 +149,17 @@ export function useOptimisticActions() {
             queryClient.setQueriesData({ queryKey: listKey }, (data) =>
               removeThreadsFromPages(data as ThreadListInfiniteData | undefined, idSet),
             );
+            // The folder it went to may be open or cached without it.
+            void queryClient.invalidateQueries({
+              queryKey: trpc.mail.listThreads.infiniteQueryKey({
+                folder:
+                  action.type === 'MOVE'
+                    ? (action.params.destination ?? undefined)
+                    : action.type === 'SNOOZE'
+                      ? 'snoozed'
+                      : 'inbox',
+              }),
+            });
             break;
           case 'STAR':
             queryClient.setQueriesData({ queryKey: listKey }, (data) =>

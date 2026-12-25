@@ -1,4 +1,4 @@
-Emayler includes the libraries below. Each group shares the licence text under it.
+OpenMayl includes the libraries below. Each group shares the licence text under it.
 
 ================================================================================
 @antfu/install-pkg 2.1.0

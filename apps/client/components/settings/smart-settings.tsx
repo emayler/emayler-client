@@ -13,6 +13,7 @@ import {
   Sunrise,
 } from 'lucide-react';
 import { Segments } from './ai-segments';
+import { surface } from './settings-ui';
 import { featureText } from '@/lib/ai-labels';
 
 const icons = {
@@ -77,7 +78,7 @@ export function SmartSettings({ active }: { active: ProfileScope }) {
       {groups.map(([group, items]) => (
         <div
           key={group}
-          className="ai-feature-list space-y-4 rounded-2xl bg-white p-4 dark:bg-surface-card"
+          className={surface + ' ai-feature-list space-y-4 p-4'}
         >
           <h3 className="font-semibold">{groupTitle(group)}</h3>
           {items.map((key) => {
