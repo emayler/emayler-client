@@ -39,7 +39,7 @@ function seed() {
   event('work', 'planning', ['SUMMARY:Spring planning', `DTSTART:${at(3, 11)}`, `DTEND:${at(3, 12, 30)}`]);
   event('personal', 'swim', ['SUMMARY:Swim', `DTSTART:${at(2, 8)}`, `DTEND:${at(2, 9)}`]);
   event('personal', 'hike', ['SUMMARY:Ridge hike', `DTSTART:${at(5, 9)}`, `DTEND:${at(5, 14)}`]);
-  event('personal', 'dentist', ['SUMMARY:Dentist', `DTSTART:${at(1, 11, 30)}`, `DTEND:${at(1, 12, 15)}`]);
+  event('personal', 'dentist', ['SUMMARY:Dentist', `DTSTART:${at(1, 14, 30)}`, `DTEND:${at(1, 15, 15)}`]);
   event('personal', 'dinner', ['SUMMARY:Dinner with Noor', 'LOCATION:Café Lune', `DTSTART:${at(4, 19)}`, `DTEND:${at(4, 21, 30)}`]);
   event('holidays', 'winter', ['SUMMARY:Winter break', `DTSTART;VALUE=DATE:${date(3)}`, `DTEND;VALUE=DATE:${date(5)}`]);
   for (const [name, email, org, tel] of [['Sofia Marin', 'sofia@atelier.example', 'Atelier Marin', '+1 604 555 0142'], ['Theo Lang', 'theo@atelier.example', 'Atelier Marin', ''], ['Noor Haddad', 'noor@example.com', '', '+44 20 7946 0958']] as const) {

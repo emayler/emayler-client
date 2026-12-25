@@ -440,6 +440,14 @@ fn main() {
                 .expect("sql search")
                 .len()
         });
+        // The search box's own path: the first page of 50, with summaries.
+        bench(&format!("search_page_{label}"), 1, 15, || {
+            storage
+                .search_threads_page(ACCOUNT, &query.joins, &query.clause, &query.params, "inbox", None, 50, 0)
+                .expect("search page")
+                .threads
+                .len()
+        });
     }
     bench("count_by_folder_10k", 3, 20, || {
         storage

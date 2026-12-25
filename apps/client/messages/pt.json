@@ -951,7 +951,7 @@
       "fileTooLarge": "\"{name}\" is larger than 10 MB.",
       "uploadFailed": "Couldn't upload \"{name}\".",
       "versionAvailable": "OpenMayl {version} is available",
-      "versionAvailableDescription": "Install from Settings → General → Updates.",
+      "versionAvailableDescription": "Install from Settings → About → Updates.",
       "provideTemplateName": "Please provide a name",
       "templateSaved": "Template saved",
       "failedToSaveTemplate": "Failed to save template",

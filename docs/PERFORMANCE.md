@@ -18,18 +18,27 @@
 
 ## Results so far
 
-Single runs on an Apple Silicon Mac with a release build:
+Version 0.1.1 on a Mac with an M5 chip and 16 GB of memory, release build, December 2026:
 
 | Measure | Result | Target |
 |---------|--------|--------|
-| App bundle / DMG size | 16 MB / 9 MB | under ~25 MB |
-| Process start | 0.11 s | 1 to 2 s |
-| Idle memory (incl. webview) | ~110 MB | ~100 MB |
-| `get_thread` at 10k messages | 0.018 ms | |
-| List page of 50 at 10k messages | ~16 ms | |
-| Search at 10k messages | 0.13 to 9 ms depending on the query | ~100 ms at 100k |
+| Download / installed size | 9.2 MB / 16 MB | under ~25 MB |
+| Launch until the window is on screen | ~0.2 s (5 starts) | 1 to 2 s |
+| Memory, inbox showing, incl. webview | 230 to 280 MB | ~100 MB, not met |
+| Memory, one email open, incl. webview | 330 to 350 MB | |
+| First 50 search results at 100k messages | 22 to 240 ms depending on the query | ~100 ms, not always met |
+| First 50 inbox rows at 100k messages | ~190 ms | |
+| `get_thread` at 100k messages | 0.02 ms | |
+
+Search is timed in the mail engine on made-up mail, along the same path the search box uses.
+Drawing the results on screen isn't included. Memory is the macOS footprint of the app
+and every helper process it is responsible for.
+
+For comparison, on the same Mac Thunderbird 162 takes 582 MB installed and Microsoft Outlook 16.115 takes 1.6 GB.
+With one short email open, memory was about 250 MB for Apple Mail, 330 MB for Outlook, 340 MB for OpenMayl and
+735 to 820 MB for Thunderbird. The accounts and mailbox sizes differed between the apps, so treat these as rough.
 
 The release profile in `Cargo.toml` (strip, fat LTO, one codegen unit, `opt-level = "s"`,
 `panic = "abort"`) is what brings the bundle down from about 83 MiB.
 
-Not measured yet: 100k-message mailboxes, Windows and Linux.
+Not measured yet: Windows and Linux.

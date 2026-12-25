@@ -1,7 +1,7 @@
 <div align="center">
   <img src="brand/icon-512.png" alt="OpenMayl" width="112" height="112" />
   <h1>OpenMayl for Mac</h1>
-  <p><strong>A fast email app for your Mac. Free, open source, and your mail stays on your computer.</strong></p>
+  <p><strong>A fast, 9 MB email app for your Mac. Free, open source, and built with Rust and Tauri.</strong></p>
   <p>
     <a href="https://github.com/emayler/openmayl/releases/latest">Download</a> ·
     <a href="#install">Install</a> ·
@@ -36,6 +36,20 @@ Mac is off.
   <img src="docs/screenshots/calendar-light.png" alt="The calendar" width="440" />
 </p>
 
+## Small and fast
+
+The mail engine is written in Rust. The app is built with [Tauri](https://tauri.app), so it uses the
+browser engine already in macOS instead of packing its own.
+
+| On a Mac with an M5 chip | |
+| --- | --- |
+| Download | 9 MB |
+| Installed | 16 MB (Thunderbird is 582 MB, Outlook is 1.6 GB) |
+| Opens its window | in about 0.2 seconds |
+| Searches 100,000 emails | in a quarter of a second or less |
+
+[How we measured](docs/PERFORMANCE.md)
+
 ## Which accounts work
 
 | Account | Works | How to sign in |
@@ -62,7 +76,7 @@ If you'd rather not trust a download, you can [check its signature](docs/PACKAGI
 or [build it yourself](#build-it-yourself).
 
 **Updates.** OpenMayl checks GitHub once a day and asks before installing. You can turn that off
-in **Settings → General → Updates**. After an update macOS may ask for your Mac password so
+in **Settings → About → Updates**. After an update macOS may ask for your Mac password so
 OpenMayl can read its saved mail passwords again.
 
 This is version 0.1. It's used every day, but it's young. Linux and Windows may work if you
