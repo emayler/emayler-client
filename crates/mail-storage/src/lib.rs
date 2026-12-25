@@ -1,4 +1,4 @@
-//! SQLite persistence layer for the Emayler Rust engine: schema, migrations,
+//! SQLite persistence layer for the OpenMayl Rust engine: schema, migrations,
 //! repositories, and FTS5 maintenance.
 //!
 //! The API is fully synchronous (rusqlite); the Tauri layer is expected to

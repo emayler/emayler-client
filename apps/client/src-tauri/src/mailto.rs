@@ -1,6 +1,6 @@
 //! `mailto:` link handling.
 //!
-//! macOS hands the app a URL when the user clicks a mail link and Emayler is the
+//! macOS hands the app a URL when the user clicks a mail link and OpenMayl is the
 //! chosen mail handler (`RunEvent::Opened`). The URL comes from outside the
 //! app, so it is treated as untrusted: only the fields a composer can show
 //! (to, cc, bcc, subject, body) are kept, recipients must look like plain

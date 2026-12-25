@@ -21,7 +21,7 @@ describe('clear initial-import progress', () => {
     const view = mailboxSyncView(state, 0)!;
     expect(view.heading).toBe('Importing older mail · 7,700 of 45,800 threads stored');
     expect(view.detail).toContain('38,100 remaining');
-    expect(view.detail).toContain('You can keep using Emayler');
+    expect(view.detail).toContain('You can keep using OpenMayl');
     expect(view.percent).toBe(16);
   });
 

@@ -63,7 +63,7 @@ export function AIChat({
     chatMessages.enabled && hasContent && !files.isUploading && !(isLoading && queue.isFull);
 
   const editor = useComposeEditor({
-    placeholder: 'Ask Emayler to do anything...',
+    placeholder: 'Ask OpenMayl to do anything...',
     onLengthChange: () => setHasText(editor.getText().trim().length > 0),
     onKeydown(event) {
       if (event.key === '0' && event.metaKey) return toggleOpen();

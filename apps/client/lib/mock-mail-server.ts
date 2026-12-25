@@ -1,4 +1,4 @@
-// Dev-mode mock transport for the Emayler tRPC link (plain JSON, no server).
+// Dev-mode mock transport for the OpenMayl tRPC link (plain JSON, no server).
 // Used when the client is not running under Tauri, until the Rust
 // `trpc_invoke` command lands. Implements the full contract procedure
 // surface over the fixtures in lib/mock/fixtures.ts so the migrated UI
@@ -546,7 +546,7 @@ function handle(path: string, rawInput: unknown): unknown {
           ? input.threadId
           : 'thread-sent-' + Date.now();
       const sender = {
-        name: defaultConnection()?.name ?? 'Emayler User',
+        name: defaultConnection()?.name ?? 'OpenMayl User',
         email: defaultConnection()?.email ?? 'robin@example.com',
       };
       const to = (Array.isArray(input.to) ? input.to : []) as { name?: string; email: string }[];
@@ -837,7 +837,7 @@ function handle(path: string, rawInput: unknown): unknown {
         mailboxName: '',
         mailboxColor: '',
         defaultEmailAlias: '',
-        personalSignature: 'Sent from Emayler',
+        personalSignature: 'Sent from OpenMayl',
         newMailNotifications: 'all',
       };
     case 'connections.savePrefs':

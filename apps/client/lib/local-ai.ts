@@ -58,7 +58,7 @@ export type Connection = { id: string; provider: Provider; model: string; email?
 export type Profile = { id: string; email?: string | null };
 export type Model = { id: string; name: string };
 export function localAI<T>(request: Record<string, unknown>): Promise<T> {
-  if (!isTauri()) return Promise.reject('AI connections are available in the Emayler desktop app.');
+  if (!isTauri()) return Promise.reject('AI connections are available in the OpenMayl desktop app.');
   return invoke<T>('local_ai', { request });
 }
 const HTML_TAG_RE = /<\/?[a-z][^>]*>/i;

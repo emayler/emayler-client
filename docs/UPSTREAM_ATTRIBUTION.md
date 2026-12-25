@@ -1,22 +1,22 @@
 # Upstream attribution
 
-## Where Emayler comes from
+## Where OpenMayl comes from
 
-Emayler is a fork of **Zero**, the open-source email client by **Mail0**
+OpenMayl is a fork of **Zero**, the open-source email client by **Mail0**
 (also known as Zero Email, hosted at 0.email):
 
 - Repository: https://github.com/Mail-0/Zero
-- Commit Emayler was forked from: `4b642dfd9890a1fdcb1b98a177fe74ca3142c445` (2026-11-15)
+- Commit OpenMayl was forked from: `4b642dfd9890a1fdcb1b98a177fe74ca3142c445` (2026-11-15)
 - License: MIT, Copyright (c) 2025 Zero Email. The original copyright notice is kept in [LICENSE](../LICENSE).
 
-The interface Emayler started from (layout, components, interactions and the
+The interface OpenMayl started from (layout, components, interactions and the
 composer) was built by Mail0's contributors. The look has since been redone to
 match Emayler on the web, but much of the code underneath is still theirs. To
 everyone who built Zero: thank you.
 
-**Emayler is not affiliated with or endorsed by Mail0 / Zero Email.** The Mail0
-and Zero names and logos belong to their owners and are not used as Emayler
-branding. Emayler reuses MIT-licensed code as the license permits, with this
+**OpenMayl is not affiliated with or endorsed by Mail0 / Zero Email.** The Mail0
+and Zero names and logos belong to their owners and are not used as OpenMayl
+branding. OpenMayl reuses MIT-licensed code as the license permits, with this
 notice.
 
 ## What was reused
@@ -30,13 +30,13 @@ notice.
   reimplemented in Rust from the TypeScript originals (see
   [IMAP_PORT_SPEC.md](IMAP_PORT_SPEC.md)).
 
-## What Emayler replaced
+## What OpenMayl replaced
 
 - Zero's Cloudflare Workers backend, Durable Objects, Postgres and hosted
   accounts are replaced by a local Rust engine (`crates/`) running inside a
   Tauri 2 desktop shell. There is no hosted dependency.
-- Mail0/Zero branding, logos, icons and links are replaced by Emayler branding.
-  No upstream marks are redistributed in Emayler builds.
+- Mail0/Zero branding, logos, icons and links are replaced by OpenMayl branding.
+  No upstream marks are redistributed in OpenMayl builds.
 - Telemetry and analytics integrations present upstream (Sentry, PostHog, Dub,
   Intercom) are removed.
 
@@ -55,4 +55,4 @@ Full licence texts: [THIRD_PARTY_LICENSES.txt](../THIRD_PARTY_LICENSES.txt), mad
 `scripts/third-party-licenses.py`.
 
 Zero's marketing images, team photographs and other brand media are not part of
-Emayler.
+OpenMayl.

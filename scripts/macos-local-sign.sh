@@ -11,8 +11,8 @@ PASS_FILE="$SIGN_DIR/keychain-passphrase"
 SHA1_FILE="$SIGN_DIR/certificate-sha1.txt"
 IDENT="com.emayler.emayl"
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SRC="${1:-$REPO_ROOT/target/aarch64-apple-darwin/release/bundle/macos/Emayler.app}"
-DST="${2:-$SIGN_DIR/staged/Emayler.app}"
+SRC="${1:-$REPO_ROOT/target/aarch64-apple-darwin/release/bundle/macos/OpenMayl.app}"
+DST="${2:-$SIGN_DIR/staged/OpenMayl.app}"
 
 [ -d "$SRC" ] || { echo "source app not found: $SRC" >&2; exit 1; }
 [ -f "$KC" ] || { echo "dedicated keychain not found: $KC (provision per docs)" >&2; exit 1; }

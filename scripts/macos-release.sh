@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build, locally sign, and package a self-signed Emayler release.
+# Build, locally sign, and package a self-signed OpenMayl release.
 #
 # SELF-SIGNED: this artifact is NOT Apple-notarized and NOT
 # verified by Apple. Nothing here publishes or uploads anything, and nothing
@@ -7,7 +7,7 @@
 # overwritten. See docs/PACKAGING_MACOS.md .
 #
 # Why the identity is applied AFTER bundling (not via tauri.conf.json
-# bundle.macOS.signingIdentity): the Emayler local-signing identity lives in a
+# bundle.macOS.signingIdentity): the OpenMayl local-signing identity lives in a
 # dedicated, locked keychain that is deliberately outside the default
 # keychain search list, so the Tauri bundler (which signs during the build)
 # cannot use it. scripts/macos-local-sign.sh signs a staged copy with that
@@ -42,7 +42,7 @@ cleanup() {
   local rc=$?
   security lock-keychain "$KC" 2>/dev/null || true
   if [ -n "$WORK" ]; then
-    if [ -d "$WORK/mount/Emayler.app" ]; then
+    if [ -d "$WORK/mount/OpenMayl.app" ]; then
       hdiutil detach "$WORK/mount" >/dev/null || { echo "Detach $WORK/mount manually" >&2; exit 1; }
     fi
     rm -rf "$WORK/image"
@@ -86,10 +86,10 @@ done
 
 VERSION="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$REPO_ROOT/apps/client/src-tauri/tauri.conf.json")"
 [ -n "$VERSION" ] || die "could not read version from apps/client/src-tauri/tauri.conf.json"
-BUILT_APP="$REPO_ROOT/target/aarch64-apple-darwin/release/bundle/macos/Emayler.app"
-STAGED_APP="$SIGN_DIR/staged/Emayler.app"
+BUILT_APP="$REPO_ROOT/target/aarch64-apple-darwin/release/bundle/macos/OpenMayl.app"
+STAGED_APP="$SIGN_DIR/staged/OpenMayl.app"
 DMG_DIR="$REPO_ROOT/target/aarch64-apple-darwin/release/bundle/dmg-unpublished-arm64"
-DMG="$DMG_DIR/Emayler_${VERSION}_aarch64.dmg"
+DMG="$DMG_DIR/OpenMayl_${VERSION}_aarch64.dmg"
 SIG="$DMG.minisig"
 MANIFEST="$DMG_DIR/latest.json"
 echo "version: $VERSION (APPLE_* notarization env verified unset)"
@@ -113,13 +113,13 @@ echo "==> [3/7] Build DMG from the SIGNED staged app"
 mkdir -p "$DMG_DIR"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/emayler-release.XXXXXXXX")"
 mkdir "$WORK/image" "$WORK/mount"
-ditto "$STAGED_APP" "$WORK/image/Emayler.app"
+ditto "$STAGED_APP" "$WORK/image/OpenMayl.app"
 ln -s /Applications "$WORK/image/Applications"
-hdiutil create -volname Emayler -srcfolder "$WORK/image"  -ov -format UDZO "$DMG"
+hdiutil create -volname OpenMayl -srcfolder "$WORK/image"  -ov -format UDZO "$DMG"
 [ -f "$DMG" ] || die "DMG not created: $DMG"
 hdiutil verify "$DMG" | tail -1
 
-echo "==> [4/7] Code-sign the DMG itself with the Emayler local identity"
+echo "==> [4/7] Code-sign the DMG itself with the OpenMayl local identity"
 KC_PASS="$(cat "$SIGN_PASS_FILE")"
 security unlock-keychain -p "$KC_PASS" "$KC"
 unset KC_PASS
@@ -132,7 +132,7 @@ DMG_AUTHORITY="$(codesign -dv --verbose=4 "$DMG" 2>&1 | sed -n 's/^Authority=//p
 hdiutil verify "$DMG" | tail -1
 security lock-keychain "$KC"
 hdiutil attach -readonly -nobrowse -mountpoint "$WORK/mount" "$DMG" >/dev/null
-PACKAGED="$WORK/mount/Emayler.app"
+PACKAGED="$WORK/mount/OpenMayl.app"
 [ "$(readlink "$WORK/mount/Applications")" = /Applications ] || die "Missing Applications link"
 codesign --verify --deep --strict "$PACKAGED"
 [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$PACKAGED/Contents/Info.plist")" = "$VERSION" ] || die "DMG version mismatch"
@@ -151,8 +151,8 @@ echo "==> [6/7] SHA256SUMS + verification (minisign -Vm against keys/emayl-updat
 minisign -Vm "$DMG" -p "$PUBKEY_REPO" -x "$SIG"
 
 echo "==> [7/7] Sign the updater archive and verify the GitHub release manifest"
-ARCHIVE="$DMG_DIR/Emayler_${VERSION}_aarch64.app.tar.gz"
-COPYFILE_DISABLE=1 tar -czf "$ARCHIVE" -C "$(dirname "$STAGED_APP")" Emayler.app
+ARCHIVE="$DMG_DIR/OpenMayl_${VERSION}_aarch64.app.tar.gz"
+COPYFILE_DISABLE=1 tar -czf "$ARCHIVE" -C "$(dirname "$STAGED_APP")" OpenMayl.app
 COMMENT="$(printf 'timestamp:%s\tfile:%s\tversion:%s' "$(date +%s)" "$(basename "$ARCHIVE")" "$VERSION")"
 minisign -Sm "$ARCHIVE" -s "$MINISIGN_KEY" -x "$ARCHIVE.minisig" -t "$COMMENT" < "$MINISIGN_PASS_FILE"
 minisign -Vm "$ARCHIVE" -p "$PUBKEY_REPO" -x "$ARCHIVE.minisig"
@@ -166,9 +166,9 @@ assert base64.b64decode(config['pubkey']) == (root/'keys/emayl-updates.pub').rea
 signature = pathlib.Path(archive + '.sig').read_text()
 assert base64.b64decode(signature) == pathlib.Path(archive + '.minisig').read_bytes()
 with tarfile.open(archive) as tar:
-    assert tar.getmember('Emayler.app/Contents/MacOS/emayl-client').mode & 0o111
+    assert tar.getmember('OpenMayl.app/Contents/MacOS/emayl-client').mode & 0o111
 asset = pathlib.Path(archive).name
-url = f'https://github.com/emayler/emayler-client/releases/download/v{version}/{asset}'
+url = f'https://github.com/emayler/openmayl/releases/download/v{version}/{asset}'
 manifest = dict(version=version, pub_date=datetime.datetime.now(datetime.timezone.utc).isoformat(),
                 platforms={'darwin-aarch64':dict(url=url, signature=signature)})
 pathlib.Path(path).write_text(json.dumps(manifest, indent=2)+'\n')

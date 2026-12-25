@@ -8,13 +8,13 @@ Creating the address takes effect immediately, even if you discard the draft. **
 
 The menu requires a custom-domain Emayler mailbox using the standard IMAP and SMTP hosts with the mailbox address as both usernames. Your account needs mail client access, permission to manage that mailbox, a verified domain and permission to send. Shared @emayler.email addresses are excluded.
 
-Emayler remembers aliases created on this installation for each mailbox. It does not import every identity in webmail. When replying to mail addressed to a known alias, check the selected sender before sending, especially after switching devices.
+OpenMayl remembers aliases created on this installation for each mailbox. It does not import every identity in webmail. When replying to mail addressed to a known alias, check the selected sender before sending, especially after switching devices.
 
 ## If creation or sending fails
 
 - **Retry** repeats the same creation request. Use it after a connection interruption to avoid creating a second address. **Cancel** leaves the previous sender selected.
 - **Mailbox verification failed** means the provider declined authentication. Check your mailbox connection and reconnect if its password changed.
-- **Expired or unavailable** means you need to select a valid sender. A provider-side change can also cause a previously saved address to be rejected at delivery. Emayler keeps the chosen address on queued messages and retries. It never substitutes your primary address for a failed alias.
+- **Expired or unavailable** means you need to select a valid sender. A provider-side change can also cause a previously saved address to be rejected at delivery. OpenMayl keeps the chosen address on queued messages and retries. It never substitutes your primary address for a failed alias.
 - If delivery is uncertain, check Sent before sending another copy.
 
 ## What the provider receives

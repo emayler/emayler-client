@@ -1,4 +1,4 @@
-//! Engine-path account management for the local Emayler app instance.
+//! Engine-path account management for the local OpenMayl app instance.
 //! Uses the exact same crates + storage/keychain the app uses.
 //!
 //! Run:

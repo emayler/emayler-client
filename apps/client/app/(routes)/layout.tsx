@@ -11,7 +11,7 @@ import { Outlet, useLocation } from 'react-router';
 
 // Classic shell: the sidebar (account switcher, folders with unread
 // badges, labels, settings nav) wraps every authenticated route. Upstream
-// shipped this component dormant in favor of the zen navbar; Emayler mounts
+// shipped this component dormant in favor of the zen navbar; OpenMayl mounts
 // both — the sidebar for navigation, the zen navbar stays as the in-list
 // toolbar. Toggle with the rail button or Cmd/Ctrl+B.
 export default function Layout() {

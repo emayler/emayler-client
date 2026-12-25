@@ -75,14 +75,14 @@ function ResetEmaylDialog() {
           refetch();
           await clear();
         } catch (error) {
-          console.error('Failed to reset Emayler:', error);
+          console.error('Failed to reset OpenMayl:', error);
           toast.error(m['pages.settings.dangerZone.error']());
         }
         toast.success(m['pages.settings.dangerZone.deleted']());
         window.location.href = '/';
       },
       onError: (error) => {
-        console.error('Failed to reset Emayler:', error);
+        console.error('Failed to reset OpenMayl:', error);
         toast.error(m['pages.settings.dangerZone.error']());
       },
       onSettled: () => form.reset(),

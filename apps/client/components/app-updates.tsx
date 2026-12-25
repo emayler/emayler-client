@@ -80,7 +80,7 @@ export function AppUpdates() {
   return (
     <section data-setting="updates" className="space-y-3 rounded-xl bg-muted/40 p-4 text-sm" aria-label={m['common.toasts.updates']()}>
       <div className="flex items-center justify-between gap-3">
-        <div><h3 className="font-medium">{m['common.toasts.updates']()}</h3><p className="text-muted-foreground">Emayler {current}</p></div>
+        <div><h3 className="font-medium">{m['common.toasts.updates']()}</h3><p className="text-muted-foreground">OpenMayl {current}</p></div>
         {!installed && <button type="button" disabled={busy} onClick={run}
           className="rounded-md bg-muted px-3 py-2 font-medium hover:bg-muted-foreground/15 disabled:opacity-50">
           {available

@@ -122,7 +122,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             )}
           />
           <SidebarHeader className="shrink-0 px-4 pt-0 group-data-[state=collapsed]:px-2">
-            <Wordmark className="ml-[9px] h-[30px] w-[103px] group-data-[state=collapsed]:hidden" />
+            <Wordmark className="mx-auto h-[30px] w-[139px] shrink-0 group-data-[state=collapsed]:hidden" />
             <SidebarTrigger className="mx-auto hidden group-data-[state=collapsed]:flex" />
             <div className="mt-2 px-2 group-data-[state=collapsed]:px-0"><AppSwitcher /></div>
           </SidebarHeader>

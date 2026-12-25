@@ -44,7 +44,7 @@ export const handleUnsubscribe = async ({
               subject: listUnsubscribeAction.subject.trim().length
                 ? listUnsubscribeAction.subject
                 : 'Unsubscribe Request',
-              message: 'Emayler sent this email to unsubscribe from this mailing list.',
+              message: 'OpenMayl sent this email to unsubscribe from this mailing list.',
             });
             return 'done';
         }

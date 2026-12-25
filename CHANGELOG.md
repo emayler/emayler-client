@@ -1,8 +1,13 @@
 # Changelog
 
+## 0.1.1 (December 2026)
+
+- The app is now called OpenMayl, so it isn't confused with the Emayler email service. Your accounts, mail and settings stay as they are.
+- Remove the unused AI SDK dependency.
+
 ## 0.1.0 (December 2026)
 
-First public version. Emayler is forked from [Zero by Mail0](https://github.com/Mail-0/Zero) at commit `4b642dfd9890a1fdcb1b98a177fe74ca3142c445` (MIT; the original copyright notice is kept in LICENSE).
+First public version, released as Emayler. It is forked from [Zero by Mail0](https://github.com/Mail-0/Zero) at commit `4b642dfd9890a1fdcb1b98a177fe74ca3142c445` (MIT; the original copyright notice is kept in LICENSE).
 
 ### Look
 - Match the new Emayler web app: colours, type, scenery, sidebar, message list, reader, writing window, settings, dialogs, first run and icon.

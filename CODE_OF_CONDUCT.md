@@ -1,6 +1,6 @@
 # Code of Conduct
 
-Be decent. Emayler follows the standard Contributor Covenant expectations (v2.1, summarized):
+Be decent. OpenMayl follows the standard Contributor Covenant expectations (v2.1, summarized):
 
 - Assume competence and good faith.
 - No harassment, personal attacks, or discriminatory language.

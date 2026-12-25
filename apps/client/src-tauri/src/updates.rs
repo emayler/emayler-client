@@ -10,13 +10,16 @@ pub async fn release_update(
 ) -> Result<Option<String>, String> {
     if cfg!(debug_assertions)
         || !std::env::current_exe()
-            .is_ok_and(|path| path.ends_with("Emayler.app/Contents/MacOS/emayl-client"))
+            // An update keeps the installed file name, so copies of 0.1.0 stay Emayler.app.
+            .is_ok_and(|path| ["OpenMayl.app", "Emayler.app"]
+                .iter()
+                .any(|name| path.ends_with(format!("{name}/Contents/MacOS/emayl-client"))))
     {
-        return Err("Updates require a packaged release of Emayler.".into());
+        return Err("Updates require a packaged release of OpenMayl.".into());
     }
     let mut installed = LOCK.lock().await;
     if installed.is_some() {
-        return Err("Update installed. Quit and reopen Emayler to finish.".into());
+        return Err("Update installed. Quit and reopen OpenMayl to finish.".into());
     }
     let updater = app
         .updater_builder()
@@ -34,7 +37,7 @@ pub async fn release_update(
             return Err("The release changed. Check again before installing.".into());
         }
         update.download_and_install(|_, _| {}, || {}).await
-            .map_err(|_| "Couldn’t download, verify or install the update. Check that Emayler is in Applications and try again.")?;
+            .map_err(|_| "Couldn’t download, verify or install the update. Check that OpenMayl is in Applications and try again.")?;
         *installed = Some(version);
     }
     Ok(Some(update.version))

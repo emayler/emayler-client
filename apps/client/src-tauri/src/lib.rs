@@ -1,4 +1,4 @@
-//! Emayler desktop/mobile shell: wires the React webview to the Rust engine
+//! OpenMayl desktop/mobile shell: wires the React webview to the Rust engine
 //! through one typed IPC command (see ipc.rs) and emits engine events.
 
 mod ai;
@@ -145,7 +145,7 @@ fn open_engine_storage_or_message(db_path: &std::path::Path) -> Result<Storage, 
     match Storage::open(db_path) {
         Ok(storage) => Ok(storage),
         Err(mail_storage::StorageError::SchemaTooNew { found, supported }) => Err(format!(
-            "Emayler cannot open its local mail database at {} because it was created by a newer version of Emayler (database schema version {found}; this build supports up to {supported}). No data was changed, replaced or backed up. Install the latest version of Emayler and reopen it.",
+            "OpenMayl cannot open its local mail database at {} because it was created by a newer version of OpenMayl (database schema version {found}; this build supports up to {supported}). No data was changed, replaced or backed up. Install the latest version of OpenMayl and reopen it.",
             db_path.display()
         )),
         Err(error) => {
@@ -167,7 +167,7 @@ fn open_engine_storage_or_message(db_path: &std::path::Path) -> Result<Storage, 
                 ),
             };
             Err(format!(
-                "Emayler could not open its local mail database at {}: {error}. Your existing data was not deleted. {backup_message} Check disk space and permissions, restart Emayler, and include the log file if you contact support.",
+                "OpenMayl could not open its local mail database at {}: {error}. Your existing data was not deleted. {backup_message} Check disk space and permissions, restart OpenMayl, and include the log file if you contact support.",
                 db_path.display()
             ))
         }
@@ -196,7 +196,7 @@ fn validated_new_window_url(url: &Url) -> Option<String> {
     }
 }
 
-/// Builds the URL for a second Emayler window showing one conversation.
+/// Builds the URL for a second OpenMayl window showing one conversation.
 /// Only the app's own origin is accepted, and the folder and thread id
 /// are checked before they are placed in the path and query.
 fn mail_window_url(current: &Url, folder: &str, thread_id: &str) -> Result<Url, String> {
@@ -206,7 +206,7 @@ fn mail_window_url(current: &Url, folder: &str, thread_id: &str) -> Result<Url, 
             Some("tauri.localhost") | Some("localhost") | Some("127.0.0.1")
         );
     if !app_origin {
-        return Err("The current window is not an Emayler page.".into());
+        return Err("The current window is not an OpenMayl page.".into());
     }
     if folder.is_empty()
         || folder.len() > 32
@@ -291,7 +291,7 @@ fn apply_sidebar_vibrancy(window: &tauri::WebviewWindow) -> bool {
 /// Builds the main window in code (instead of tauri.conf.json) so the
 /// new-window handler above can attach: Tauri window builders only accept
 /// `on_new_window` at construction time. Label/geometry match the previous
-/// config entry ("main", Emayler, 1280x800, min 380x600).
+/// config entry ("main", OpenMayl, 1280x800, min 380x600).
 fn deny_untrusted_popups<R, M>(
     builder: WebviewWindowBuilder<'_, R, M>,
     handle: tauri::AppHandle,
@@ -326,7 +326,7 @@ fn build_main_window(app: &tauri::App) -> tauri::Result<tauri::WebviewWindow> {
     let placement = window_state::prepare(app.handle());
     let mut builder = deny_untrusted_popups(
         WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
-            .title("Emayler")
+            .title("OpenMayl")
             .inner_size(placement.size.0, placement.size.1)
             .min_inner_size(window_state::MIN_SIZE.0, window_state::MIN_SIZE.1)
             .maximized(placement.maximized)
@@ -339,7 +339,7 @@ fn build_main_window(app: &tauri::App) -> tauri::Result<tauri::WebviewWindow> {
     // Invisible chrome (macOS): no title text, no title strip — traffic
     // lights float over the sidebar's empty top drag zone (see
     // app-sidebar.tsx) and content runs full-height under them.
-    // ".title(Emayler)" above still drives the Dock / app-switcher name.
+    // ".title(OpenMayl)" above still drives the Dock / app-switcher name.
     //
     // Semantics verified against tauri-runtime-wry 2.13.0 / tauri-utils
     // 2.11.0 sources: TitleBarStyle::Transparent maps to
@@ -387,7 +387,7 @@ fn build_main_window(app: &tauri::App) -> tauri::Result<tauri::WebviewWindow> {
 
 static MAIL_WINDOW_SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
 
-/// Opens one conversation in a second Emayler window. This is a menu
+/// Opens one conversation in a second OpenMayl window. This is a menu
 /// action, not a link from a message, so it never goes through the
 /// new-window handler that mail bodies use.
 #[tauri::command]
@@ -398,7 +398,7 @@ fn open_mail_window(
 ) -> Result<(), String> {
     let main = app
         .get_webview_window("main")
-        .ok_or_else(|| "Emayler has no main window.".to_string())?;
+        .ok_or_else(|| "OpenMayl has no main window.".to_string())?;
     let current = main.url().map_err(|error| error.to_string())?;
     let target = mail_window_url(&current, &folder, &thread_id)?;
     let label = format!(
@@ -407,7 +407,7 @@ fn open_mail_window(
     );
     let mut builder = deny_untrusted_popups(
         WebviewWindowBuilder::new(&app, &label, WebviewUrl::External(target))
-            .title("Emayler")
+            .title("OpenMayl")
             .inner_size(1100.0, 760.0)
             .min_inner_size(380.0, 600.0),
         app.clone(),
@@ -594,7 +594,7 @@ async fn print_html(
     html: String,
 ) -> Result<(), String> {
     if window.label() != "main" {
-        return Err("Unavailable outside Emayler".into());
+        return Err("Unavailable outside OpenMayl".into());
     }
     if html.len() > MAX_PRINT_HTML_BYTES {
         return Err("print document too large".into());
@@ -920,7 +920,7 @@ fn build_app_menu<R: tauri::Runtime>(
             &MenuItem::with_id(
                 app,
                 "lock-emayl",
-                "Lock Emayler",
+                "Lock OpenMayl",
                 true,
                 Some("CmdOrCtrl+Shift+L"),
             )?,
@@ -1018,13 +1018,13 @@ pub fn run() {
                 .app_local_data_dir()
                 .map_err(|error| {
                     format!(
-                        "Emayler could not resolve its local data directory: {error}. No data was changed or deleted."
+                        "OpenMayl could not resolve its local data directory: {error}. No data was changed or deleted."
                     )
                 })?
                 .join("emayl-vault");
             if let Err(error) = vault::init(vault_dir) {
                 return Err(format!(
-                    "Emayler could not open its credential vault: {error}. Your existing data was not changed or deleted; check permissions on the app data directory and restart Emayler."
+                    "OpenMayl could not open its credential vault: {error}. Your existing data was not changed or deleted; check permissions on the app data directory and restart OpenMayl."
                 )
                 .into());
             }
@@ -1148,7 +1148,7 @@ pub fn run() {
         .map(|app| {
             app.run(|handle, event| {
                 window_state::on_run_event(handle, &event);
-                // mailto: links the OS hands to Emayler (macOS "Opened" event).
+                // mailto: links the OS hands to OpenMayl (macOS "Opened" event).
                 #[cfg(target_os = "macos")]
                 if let tauri::RunEvent::Opened { urls } = &event {
                     show_main_window(handle);
@@ -1160,8 +1160,8 @@ pub fn run() {
     // errors through the log file and stderr, flush the log, and exit cleanly
     // (without panicking) instead of aborting with an `expect`.
     if let Err(error) = result {
-        tracing::error!("Emayler could not start: {error}");
-        eprintln!("Emayler could not start: {error}");
+        tracing::error!("OpenMayl could not start: {error}");
+        eprintln!("OpenMayl could not start: {error}");
         drop(log_guard);
         std::process::exit(1);
     }
@@ -1246,7 +1246,7 @@ mod tests {
             Ok(_) => panic!("newer schema must be refused"),
             Err(message) => message,
         };
-        assert!(message.contains("newer version of Emayler"), "{message}");
+        assert!(message.contains("newer version of OpenMayl"), "{message}");
         assert!(message.contains("999"), "{message}");
         let backups: Vec<_> = std::fs::read_dir(dir.path())
             .expect("read dir")

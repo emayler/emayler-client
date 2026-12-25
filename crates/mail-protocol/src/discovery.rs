@@ -263,7 +263,7 @@ const PRESETS: &[Preset] = &[
         imap: ("127.0.0.1", 1143, DiscoverySecurity::Plain),
         smtp: ("127.0.0.1", 1025, DiscoverySecurity::Plain),
         server_saves_sent: false,
-        note: Some("Proton Mail has no direct IMAP/SMTP. Run Proton Mail Bridge locally and point Emayler at 127.0.0.1 (IMAP 1143, SMTP 1025 by default)."),
+        note: Some("Proton Mail has no direct IMAP/SMTP. Run Proton Mail Bridge locally and point OpenMayl at 127.0.0.1 (IMAP 1143, SMTP 1025 by default)."),
         help_url: None,
         oauth: None,
     },

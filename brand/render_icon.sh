@@ -6,7 +6,7 @@ public=../apps/client/public
 native=../apps/client/src-tauri/icons
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-setdir="$tmp/Emayler.iconset"
+setdir="$tmp/OpenMayl.iconset"
 mkdir "$setdir"
 for size in 16 32 64 128 180 192 256 512 1024; do
   magick "$public/emayl.png" -resize "${size}x${size}" -strip "PNG32:$tmp/$size.png"

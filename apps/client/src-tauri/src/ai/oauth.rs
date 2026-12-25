@@ -84,9 +84,9 @@ async fn listen(listener: TcpListener, state: &str, flow: Flow<'_>) -> Result<(S
         let Ok(Some(path)) = request else { continue };
         let result = callback(&path, state, flow);
         let reply = if result.is_ok() {
-            "Return to Emayler to finish connecting your provider."
+            "Return to OpenMayl to finish connecting your provider."
         } else {
-            "Sign-in was not completed. Return to Emayler."
+            "Sign-in was not completed. Return to OpenMayl."
         };
         let _=stream.write_all(format!("HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nConnection: close\r\n\r\n{reply}").as_bytes()).await;
         if result != Err(INVALID) {
@@ -134,7 +134,7 @@ pub(super) async fn openrouter(app: &AppHandle) -> Result<String> {
         ("code_challenge", &challenge),
         ("code_challenge_method", "S256"),
         ("state", &state),
-        ("key_label", "Emayler"),
+        ("key_label", "OpenMayl"),
     ]);
     let (code, _) = authorize(app, url, listener, &state, Flow::Openrouter).await?;
     let response = json_response(

@@ -1,4 +1,4 @@
-//! Filters, blocked senders and the vacation reply. Emayler keeps and runs
+//! Filters, blocked senders and the vacation reply. OpenMayl keeps and runs
 //! them, so they work while this Mac sleeps; the app only shows and changes them.
 use crate::ipc::AppState;
 use mail_protocol::imap::AuthSecret;

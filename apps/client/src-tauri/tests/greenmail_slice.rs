@@ -267,7 +267,7 @@ async fn vertical_slice_through_ipc() {
             .map(|d| d.as_millis())
             .unwrap_or(0)
     );
-    let reply_body = format!("<p>Reply from the Emayler vertical slice. {run_token}</p>");
+    let reply_body = format!("<p>Reply from the OpenMayl vertical slice. {run_token}</p>");
     let latest = messages.last().expect("latest");
     let reply_target = latest["id"].as_str().expect("latest id");
     let latest_message_id = latest["messageId"].as_str().map(str::to_string);

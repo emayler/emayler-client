@@ -56,7 +56,7 @@ pub struct CreateDraftData {
 }
 
 /// A fully addressed outgoing message ready for SMTP submission. This is
-/// the Emayler engine shape (HTML and text bodies carried separately) rather
+/// the OpenMayl engine shape (HTML and text bodies carried separately) rather
 /// than the upstream single "message" field.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]

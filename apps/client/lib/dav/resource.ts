@@ -237,7 +237,7 @@ export function writeDavEvent(event: DavEventFields, raw: string | null, fallbac
     : had && !hasGuests(had.attendees) ? { organizerEmail: had.organizerEmail, attendees: had.attendees } : { organizerEmail: null, attendees: [] };
   const want = { ...event, exdates: [...event.exdates].sort(), ...people };
   if (!root) {
-    root = { name: 'VCALENDAR', items: ['VERSION:2.0', 'PRODID:-//Emayler//Emayl//EN', { name: 'VEVENT', items: [`UID:${event.uid}`, `DTSTAMP:${formatIcsDate(event.updatedAt, false)}`] }] };
+    root = { name: 'VCALENDAR', items: ['VERSION:2.0', 'PRODID:-//Emayler//OpenMayl//EN', { name: 'VEVENT', items: [`UID:${event.uid}`, `DTSTAMP:${formatIcsDate(event.updatedAt, false)}`] }] };
   }
   const master = masterOf(children(root, 'VEVENT'))!;
   let changed = false;
@@ -391,7 +391,7 @@ export function inviteFile(method: 'REQUEST' | 'CANCEL' | 'REPLY', event: DavEve
   const rule = rruleFromString(event.rrule);
   return `${serialize({
     name: 'VCALENDAR',
-    items: ['VERSION:2.0', 'PRODID:-//Emayler//Emayl//EN', `METHOD:${method}`, ...(zoned ? [zoneComponent(zone, event.start)] : []), {
+    items: ['VERSION:2.0', 'PRODID:-//Emayler//OpenMayl//EN', `METHOD:${method}`, ...(zoned ? [zoneComponent(zone, event.start)] : []), {
       name: 'VEVENT',
       items: [
         `UID:${event.uid}`, `DTSTAMP:${formatIcsDate(new Date(), false)}`, `SEQUENCE:${event.sequence}`,
@@ -453,7 +453,7 @@ export function writeDavContact(contact: DavContact, raw: string | null): string
   if (raw) {
     try { had = readDavContact(raw); root = parseComponent(raw, 'VCARD'); } catch { root = null; had = null; }
   }
-  root ??= { name: 'VCARD', items: ['VERSION:3.0', 'PRODID:-//Emayler//Emayl//EN', `UID:${contact.uid}`] };
+  root ??= { name: 'VCARD', items: ['VERSION:3.0', 'PRODID:-//Emayler//OpenMayl//EN', `UID:${contact.uid}`] };
   const target = root;
   let changed = false;
   // Only the value shown on the web is replaced; a second address or number
@@ -497,7 +497,7 @@ export function splitIcs(text: string): string[] {
     events.set(uid, [...(events.get(uid) ?? []), event]);
   }
   return [...events.values()].map((group) =>
-    `${serialize({ name: 'VCALENDAR', items: ['VERSION:2.0', 'PRODID:-//Emayler//Emayl//EN', ...zones, ...group] }).join('\r\n')}\r\n`);
+    `${serialize({ name: 'VCALENDAR', items: ['VERSION:2.0', 'PRODID:-//Emayler//OpenMayl//EN', ...zones, ...group] }).join('\r\n')}\r\n`);
 }
 
 /** All entries of a calendar as one .ics file. */
@@ -513,5 +513,5 @@ export function joinIcs(texts: string[]): string {
       // An entry we cannot read has nothing to export.
     }
   }
-  return `${serialize({ name: 'VCALENDAR', items: ['VERSION:2.0', 'PRODID:-//Emayler//Emayl//EN', ...zones.values(), ...events] }).join('\r\n')}\r\n`;
+  return `${serialize({ name: 'VCALENDAR', items: ['VERSION:2.0', 'PRODID:-//Emayler//OpenMayl//EN', ...zones.values(), ...events] }).join('\r\n')}\r\n`;
 }

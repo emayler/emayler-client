@@ -190,7 +190,7 @@ const stripDocumentTagsFallback = (html: string): string => {
  * Body content only of an original message, safe to embed inside our own markup. The
  * original's `decodedBody` may be a full HTML document (`<html>`/`<head>`/`<style>`/…);
  * embedding that verbatim inside the quote blockquote breaks recipients' quote detection
- * (Gmail/Emayler only collapse a fragment-level `gmail_quote`). Parse it and take
+ * (Gmail/OpenMayl only collapse a fragment-level `gmail_quote`). Parse it and take
  * `body.innerHTML`, dropping document-level elements, so only the rendered body remains.
  */
 const extractBodyContent = (body: string | undefined | null): string => {

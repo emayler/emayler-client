@@ -26,7 +26,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::{SecurityError, SecurityResult};
 
-/// Keychain service name for all Emayler entries.
+/// Keychain service name for all OpenMayl entries.
 pub const KEYCHAIN_SERVICE: &str = "com.emayler.emayl";
 
 /// One account secret. Serialized as JSON into a single keychain entry:
@@ -518,7 +518,7 @@ impl Default for KeychainStore {
 }
 
 impl KeychainStore {
-    /// Creates a store using the default Emayler service name.
+    /// Creates a store using the default OpenMayl service name.
     pub fn new() -> Self {
         KeychainStore {
             service: KEYCHAIN_SERVICE.to_string(),

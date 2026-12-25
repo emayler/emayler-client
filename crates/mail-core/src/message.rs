@@ -83,7 +83,7 @@ pub struct ParsedMessage {
     pub body: String,
     /// Sanitized HTML ready to render, serialized as "processedHtml".
     pub processed_html: String,
-    /// Upstream blob URL field. Emayler uses a custom scheme or empty string.
+    /// Upstream blob URL field. OpenMayl uses a custom scheme or empty string.
     pub blob_url: String,
     /// Plain-text fallback body, when available. Omitted when absent.
     #[serde(default, skip_serializing_if = "Option::is_none")]

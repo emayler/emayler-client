@@ -805,7 +805,7 @@ export const outboxRouter = router({
     .input(z.object({ accountId: z.string(), id: z.union([z.string(), z.number()]) }))
     .output(z.object({ draftId: z.string() }))
     .mutation(() => notImplemented()),
-  // Scheduled sends that went out after their time (Emayler was closed or
+  // Scheduled sends that went out after their time (OpenMayl was closed or
   // asleep) since the last call; each is announced once.
   takeScheduledLate: procedure
     .input(z.void())

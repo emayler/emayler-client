@@ -22,7 +22,7 @@ pub enum StorageError {
     InvalidInput(String),
     /// The database has an applied migration newer than any migration
     /// this build knows. Opening or writing it could corrupt data created
-    /// by a newer Emayler, so the storage layer refuses before migrating.
+    /// by a newer OpenMayl, so the storage layer refuses before migrating.
     #[error("database schema version {found} is newer than this build supports (highest supported: {supported})")]
     SchemaTooNew { found: u32, supported: u32 },
     /// Filesystem operation failed while opening or securing the database.

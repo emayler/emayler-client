@@ -74,7 +74,7 @@ def reply_chain(smtp_host, smtp_port):
     bodies = [
         (A[0], B[0], "Thursday works for me. 10:30?"),
         (B[0], A[0], "10:30 confirmed. I'll bring the roadmap."),
-        (A[0], B[0], "Perfect. Adding Emayler team as optional attendees."),
+        (A[0], B[0], "Perfect. Adding OpenMayl team as optional attendees."),
         (B[0], A[0], "Done. Calendar invite sent."),
     ]
     for i, (frm, to, body) in enumerate(bodies, start=2):
@@ -91,7 +91,7 @@ def main():
     ap.add_argument("--imap", type=int, default=3143)
     args = ap.parse_args()
 
-    welcome = "Hello Alice," + NL + NL + "This is the first message in your Emayler test mailbox." + NL + NL + "- Bob"
+    welcome = "Hello Alice," + NL + NL + "This is the first message in your OpenMayl test mailbox." + NL + NL + "- Bob"
     send(args.host, args.smtp, plain(B[0], A[0], "Welcome to your new inbox", welcome), B[0], [A[0]])
 
     mockups = ("<html><body>" + NL +

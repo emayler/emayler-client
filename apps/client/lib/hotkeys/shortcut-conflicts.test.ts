@@ -53,7 +53,7 @@ describe('shortcut registry', () => {
     }
   });
 
-  it('keeps ⇧⌘L (Lock Emayler), ⌘B, ⌘, and the macOS app chords exclusive to the app scope', () => {
+  it('keeps ⇧⌘L (Lock OpenMayl), ⌘B, ⌘, and the macOS app chords exclusive to the app scope', () => {
     const reserved = ['mod+shift+l', 'mod+b', 'mod+,', 'mod+q', 'mod+w', 'mod+h', 'mod+m'];
     const stolen = keyboardShortcuts
       .filter((s) => s.scope !== 'app' && reserved.includes(signature(s)))

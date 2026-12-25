@@ -4,7 +4,7 @@
 //! (mail-sync). Here we define the trait, capability flags, and the
 //! registry that selects an implementation per account. Non-IMAP
 //! providers (gmail / microsoft) are stubs: they need OAuth
-//! client credentials, and Emayler ships no first-party OAuth client ids;
+//! client credentials, and OpenMayl ships no first-party OAuth client ids;
 //! IMAP app-passwords work for every provider in the meantime.
 
 use crate::categorize::MailCategory;
@@ -356,7 +356,7 @@ pub struct ProviderRegistry;
 
 impl ProviderRegistry {
     /// Returns the provider for this account summary. IMAP (including
-    /// Emayler and any other preset) resolves to the mail-sync placeholder
+    /// OpenMayl and any other preset) resolves to the mail-sync placeholder
     /// in this crate; the real engine plugs in from mail-sync. Gmail and
     /// Microsoft are blocked.
     pub fn for_account(account: &AccountSummary) -> Box<dyn MailProvider> {

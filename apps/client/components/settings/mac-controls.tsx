@@ -58,7 +58,7 @@ export function ScreenLock() {
       if(slept) show();
       else void mac('screenLocked').then(on => { if(on) show(); });
     },SCREEN_POLL_MS);
-    // Native menu "Lock Emayler" (⇧⌘L) reaches every window.
+    // Native menu "Lock OpenMayl" (⇧⌘L) reaches every window.
     let unlistenMenu: (() => void) | undefined, gone = false;
     Promise.all([import('@tauri-apps/api/event'),import('@tauri-apps/api/window')]).then(([{listen},{getCurrentWindow}]) => listen<{except?:string}|null>('menu:lock-emayl',e => { if(e.payload?.except && e.payload.except===getCurrentWindow().label) return; show(); })).then(un => { if(gone) un(); else unlistenMenu = un; }).catch(() => undefined);
     window.addEventListener('emayl-lock',show);

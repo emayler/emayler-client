@@ -381,7 +381,7 @@ export const AiChatPrompt = () =>
           </example>
   
           <example name="bulk_cleanup">
-            <user>Delete all promotional emails from Emayler</user>
+            <user>Delete all promotional emails from OpenMayl</user>
             <thinking>
               1. Search for cal.com emails
               2. Check count - if >5, confirm first
@@ -392,7 +392,7 @@ export const AiChatPrompt = () =>
               2. [If >5 results] Ask: "Found 12 emails from cal.com. Delete all?"
               3. bulkDelete({ threadIds: [...] })
             </action_sequence>
-            <response>Deleted 12 promotional emails from Emayler.</response>
+            <response>Deleted 12 promotional emails from OpenMayl.</response>
           </example>
         </workflow_examples>
   

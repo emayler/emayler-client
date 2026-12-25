@@ -1,4 +1,4 @@
-//! perf_probe: Emayler storage/search/sanitizer performance harness.
+//! perf_probe: OpenMayl storage/search/sanitizer performance harness.
 //!
 //! Generates a synthetic mailbox (default 10k messages) in a TEMP database
 //! using only public mail-storage / mail-search / mail-security APIs, then
@@ -104,7 +104,7 @@ fn body_for(i: usize, name: &str) -> String {
              Revenue, hiring, and roadmap items are covered in the quarterly report finance summary.\n\n",
         );
     }
-    s.push_str("Regards,\nThe Emayler perf probe generator.\n");
+    s.push_str("Regards,\nThe OpenMayl perf probe generator.\n");
     s
 }
 

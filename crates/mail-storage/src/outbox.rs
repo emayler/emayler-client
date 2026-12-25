@@ -935,7 +935,7 @@ impl Storage {
         Ok(n as u64)
     }
 
-    /// How many scheduled sends went out after their time (Emayler was closed or
+    /// How many scheduled sends went out after their time (OpenMayl was closed or
     /// asleep) since the last call; resets the count so each is announced once.
     pub fn take_scheduled_late(&self) -> StorageResult<u64> {
         let count = self

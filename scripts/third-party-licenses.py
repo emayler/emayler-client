@@ -41,7 +41,7 @@ packages.append(("Inter font", "OFL-1.1", pathlib.Path("LICENSES/Inter-OFL.txt")
 groups = {}
 for name, licence, text in sorted(packages, key=lambda p: p[0].lower()):
     groups.setdefault((licence, text or f"The package ships no licence file. It is published under {licence}."), []).append(name)
-out = ["Emayler includes the libraries below. Each group shares the licence text under it.\n"]
+out = ["OpenMayl includes the libraries below. Each group shares the licence text under it.\n"]
 for (licence, text), names in groups.items():
     out.append("=" * 80 + "\n" + "\n".join(names) + f"\n\nLicence: {licence}\n\n{text}\n")
 pathlib.Path("THIRD_PARTY_LICENSES.txt").write_text("\n".join(out))

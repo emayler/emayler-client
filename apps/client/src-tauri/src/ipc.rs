@@ -1,4 +1,4 @@
-//! Typed Tauri IPC surface for Emayler.
+//! Typed Tauri IPC surface for OpenMayl.
 //!
 //! The frontend's tRPC-shaped client (packages/contract `tauriLink`) invokes a single
 //! command, `trpc_invoke`, with `(path, input)`. This module routes each procedure path
@@ -1246,7 +1246,7 @@ pub async fn trpc_invoke(
     input: Option<serde_json::Value>,
 ) -> Result<serde_json::Value, IpcError> {
     if window.label() != "main" {
-        return Err(engine(&path, "Unavailable outside Emayler"));
+        return Err(engine(&path, "Unavailable outside OpenMayl"));
     }
     let input = input.unwrap_or(serde_json::Value::Null);
     if path == "user.delete" {
@@ -3929,7 +3929,7 @@ pub async fn dispatch(
         }
         "outbox.takeScheduledLate" => {
             // Count of scheduled sends that went out after their time since the
-            // last call (Emayler was closed or asleep); announced once.
+            // last call (OpenMayl was closed or asleep); announced once.
             // Release anything already due first, so the count is complete even if the
             // outbox worker has not ticked yet since launch.
             state.storage.release_due_held("").map_err(|e| engine(path, e))?;

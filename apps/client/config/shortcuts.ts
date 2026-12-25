@@ -494,7 +494,7 @@ const appShortcuts: Shortcut[] = [
     keys: ['mod', 'shift', 'l'],
     action: 'lockEmayl',
     type: 'combination',
-    description: 'Lock Emayler',
+    description: 'Lock OpenMayl',
     scope: 'app',
   },
 ];

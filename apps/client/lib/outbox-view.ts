@@ -56,7 +56,7 @@ export interface OutboxEntryView {
   canRestoreDraft: boolean;
   /** Failed/dead/unconfirmed: the user should look at this. */
   needsAttention: boolean;
-  /** Never attempted: Emayler closed during the undo window. Offer Send now / Edit. */
+  /** Never attempted: OpenMayl closed during the undo window. Offer Send now / Edit. */
   notSent: boolean;
   /** Still inside the undo window; it will send on its own in a moment. */
   pendingUndo: boolean;

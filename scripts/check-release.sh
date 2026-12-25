@@ -14,7 +14,7 @@ if (cargo.match(/^version\s*=\s*"([^"]+)"/m)?.[1] !== version) throw Error('Taur
 if (!read('CHANGELOG.md').split('\n').some(line => line === '## ' + version || line.startsWith('## ' + version + ' '))) {
   throw Error('Missing changelog entry for ' + version);
 }
-console.log('Checked Emayler ' + version);
+console.log('Checked OpenMayl ' + version);
 JS
 pnpm --filter @emayl/client test
 cargo test --workspace --locked

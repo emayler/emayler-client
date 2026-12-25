@@ -18,9 +18,9 @@ type Result<T> = std::result::Result<T, &'static str>;
 /// Shown when a keychain failure is neither a denial nor a locked store.
 /// Also reused for local settings reads that are not keychain operations.
 const VAULT: &str = "Could not access the device credential store. Unlock it and try again.";
-const KEYCHAIN_DENIED: &str = "Emayler was not allowed to use the saved AI key. When macOS asks, choose Always Allow, then try again.";
+const KEYCHAIN_DENIED: &str = "OpenMayl was not allowed to use the saved AI key. When macOS asks, choose Always Allow, then try again.";
 const KEYCHAIN_LOCKED: &str = "The keychain is locked. Unlock it and try again.";
-const KEYCHAIN_PASSWORD: &str = "macOS did not accept the keychain password. Unlock the keychain, or choose Always Allow if it asked whether Emayler can use the saved key, then try again.";
+const KEYCHAIN_PASSWORD: &str = "macOS did not accept the keychain password. Unlock the keychain, or choose Always Allow if it asked whether OpenMayl can use the saved key, then try again.";
 /// Reserved secret-store account. Not a mailbox id. The connection JSON
 /// lives in the same keychain service as mail passwords, so a build signed
 /// with the project certificate can read it across updates without a new
@@ -222,7 +222,7 @@ fn client() -> Result<Client> {
 fn zen_limit(status: u16, body: &[u8]) -> &'static str {
     let error = serde_json::from_slice::<Value>(body).unwrap_or_default();
     match error.pointer("/error/type").and_then(Value::as_str) {
-        Some("FreeUsageLimitError") => "Zen declined free usage in Emayler. Try again later, use OpenCode Go, or choose a paid Zen model with credits.",
+        Some("FreeUsageLimitError") => "Zen declined free usage in OpenMayl. Try again later, use OpenCode Go, or choose a paid Zen model with credits.",
         _ if status == 402 => "Zen requires available credits. Check your OpenCode workspace balance and spending limits.",
         _ => "Zen rate limit reached. Wait before retrying or choose another model.",
     }
@@ -329,7 +329,7 @@ fn inference_request(
             .header("anthropic-version", "2023-06-01"),
         Provider::Go | Provider::Zen => req
             .bearer_auth(&c.token)
-            .header("user-agent", concat!("Emayler/", env!("CARGO_PKG_VERSION")))
+            .header("user-agent", concat!("OpenMayl/", env!("CARGO_PKG_VERSION")))
             .header("x-opencode-session", session.to_string()),
         _ => req.bearer_auth(&c.token),
     }
@@ -752,7 +752,7 @@ mod tests {
             assert!(req.headers()["user-agent"]
                 .to_str()
                 .unwrap()
-                .starts_with("Emayler/"));
+                .starts_with("OpenMayl/"));
             assert_eq!(req.headers()["authorization"], "Bearer dummy");
         }
         for p in [

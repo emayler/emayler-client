@@ -1,4 +1,4 @@
-# ARCHITECTURE - Emayler
+# ARCHITECTURE - OpenMayl
 
 ```
 ┌───────────────────────────────────────────────────────────┐
@@ -22,16 +22,16 @@
 ## Principles
 
 1. **The engine is Tauri-free.** crates/* compile and test standalone. Tauri commands are thin typed wrappers that move JSON across IPC and never contain business logic. (Enables CLI + future MCP server + alternative frontends.)
-2. **The UI started as Zero's.** `apps/client` started as a copy of Zero's `apps/mail` frontend (by Mail0, see [UPSTREAM_ATTRIBUTION.md](UPSTREAM_ATTRIBUTION.md)), minus the server-coupled auth and hosting, and was then restyled to match Emayler on the web.
+2. **The UI started as Zero's.** `apps/client` started as a copy of Zero's `apps/mail` frontend (by Mail0, see [UPSTREAM_ATTRIBUTION.md](UPSTREAM_ATTRIBUTION.md)), minus the server-coupled auth and hosting, and was then restyled to match OpenMayl on the web.
 3. **Data flows one way.** React never talks to IMAP/SQLite; it calls commands and receives events (`sync:progress`, `mail:changed`, …).
-4. **Network boundaries.** Mail goes directly to the configured servers. Account discovery, approved remote images, optional cloud AI and [temporary alias creation](TEMPORARY_ALIASES.md) can also make network requests. Emayler collects no telemetry.
+4. **Network boundaries.** Mail goes directly to the configured servers. Account discovery, approved remote images, optional cloud AI and [temporary alias creation](TEMPORARY_ALIASES.md) can also make network requests. OpenMayl collects no telemetry.
 
 ## Frontend adapter strategy (critical)
 
 Zero's frontend calls a tRPC client typed against Zero's server router. Instead of rewriting hundreds of call sites, we ship a **tRPC-shaped local client**: a thin module that exposes the same procedure call surface (`trpc.mail.list.query(...)`) but routes each call to `invoke()` (Tauri) / a mock in dev. The change is then: swap the tRPC provider setup, keep components untouched.
 
-- Mapping from upstream tRPC procedures to Emayler commands: [DATA_CONTRACTS.md](DATA_CONTRACTS.md).
-- Upstream auth gating (better-auth) → replaced by a local "profile" that auto-exists; onboarding = account setup (IMAP/Emayler), preserving the upstream onboarding UI flow.
+- Mapping from upstream tRPC procedures to OpenMayl commands: [DATA_CONTRACTS.md](DATA_CONTRACTS.md).
+- Upstream auth gating (better-auth) → replaced by a local "profile" that auto-exists; onboarding = account setup (IMAP/OpenMayl), preserving the upstream onboarding UI flow.
 - Upstream websockets/push → replaced by Tauri events emitted from mail-sync.
 
 ## Storage layout
@@ -52,7 +52,7 @@ Secrets: OS keychain (service com.emayler.emayl; com.emayler.emayl.secrets on ma
 
 ## Provider abstraction
 
-`mail-protocol::MailProvider` trait (mirrors upstream MailManager): implementations: generic IMAP, Gmail and Microsoft (XOAUTH2 over IMAP/SMTP, not enabled until OAuth client registration exists), and Emayler (standard IMAP/SMTP presets). Provider registry maps provider_id -> capabilities (labels vs folders, categories, push).
+`mail-protocol::MailProvider` trait (mirrors upstream MailManager): implementations: generic IMAP, Gmail and Microsoft (XOAUTH2 over IMAP/SMTP, not enabled until OAuth client registration exists), and OpenMayl (standard IMAP/SMTP presets). Provider registry maps provider_id -> capabilities (labels vs folders, categories, push).
 
 ## Mobile (iOS/Android)
 

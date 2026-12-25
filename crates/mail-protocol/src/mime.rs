@@ -2,7 +2,7 @@
 //!
 //! Parsing mirrors upstream message.ts toParsedMessage: sender/title
 //! derivation, attachments listed apart from inline images, TLS heuristic
-//! from Received headers, List-Unsubscribe extraction. Emayler differences
+//! from Received headers, List-Unsubscribe extraction. OpenMayl differences
 //! (per docs/IMAP_PORT_SPEC.md): processedHtml/blobUrl stay empty here
 //! (sanitize/render steps own them), body holds "" with decodedBody
 //! carrying the decoded HTML/text, and attachment bodies are materialised

@@ -44,10 +44,10 @@ Defaults: backfillDays=90, batch=100, budget=400, flagRescanWindow=300, folderRe
 - IDLE on INBOX; DONE after 20s (IDLE_CLOSE_MS) or external abort; reconnect on socket error; 'unsupported' when server lacks IDLE. Re-sync after 'changed'.
 
 ## Search translation (search.ts + mail-search-overlay.ts)
-- Gmail-style query terms (is:/in:/from:/to:/subject:/has:attachment after:… before:…) → IMAP SEARCH charset+criteria for server-side, AND local overlay for label/keyword terms answered from the index (LOCAL_LABEL_TERMS map in imap.ts: is:unread/read, is:starred, is:important, is:sent, is:draft(s), is:inbox, in:spam/trash/bin/archive, category:personal/promotions/updates/social/forums, to:me=false). Emayler: local index = our SQLite FTS5 (mail-search) - the overlay merges FTS matches with label filters.
+- Gmail-style query terms (is:/in:/from:/to:/subject:/has:attachment after:… before:…) → IMAP SEARCH charset+criteria for server-side, AND local overlay for label/keyword terms answered from the index (LOCAL_LABEL_TERMS map in imap.ts: is:unread/read, is:starred, is:important, is:sent, is:draft(s), is:inbox, in:spam/trash/bin/archive, category:personal/promotions/updates/social/forums, to:me=false). OpenMayl: local index = our SQLite FTS5 (mail-search) - the overlay merges FTS matches with label filters.
 
 ## Message parsing (message.ts / imap-store.ts)
-- toParsedMessage: sender/title derivation, tags from folder+flags+keywords, receivedOn from INTERNALDATE, body from cached raw (R2 → Emayler: message_blobs table), processedHtml = sanitize process, attachments listed with attachmentId = "<mailboxId>:<uid>:<partId>", threading via Message-ID/References/In-Reply-To with subject-based fallback.
+- toParsedMessage: sender/title derivation, tags from folder+flags+keywords, receivedOn from INTERNALDATE, body from cached raw (R2 → OpenMayl: message_blobs table), processedHtml = sanitize process, attachments listed with attachmentId = "<mailboxId>:<uid>:<partId>", threading via Message-ID/References/In-Reply-To with subject-based fallback.
 
 ## Sending (outgoing-mime.ts + smtp/client.ts)
 - buildOutgoingMime: multipart/alternative (text+html) or text-only; attachments → multipart/mixed; inline images → related + cid:; threading headers set; Bcc stripped from headers (stripBccHeader) but delivered as envelope RCPT; CRLF normalize; APPEND to Sent (or skip when serverSavesSent; detect via capabilities/LIST special-use).
@@ -57,7 +57,7 @@ Defaults: backfillDays=90, batch=100, budget=400, flagRescanWindow=300, folderRe
 - Thunderbird autoconfig (autoconfig.<domain>/mail/config-v1.1.xml), MS autodiscover (autodiscover.<domain>/Autodiscover.xml), DNS MX + well-known table (Gmail/Outlook/iCloud/Fastmail/Yahoo…), port/guess matrix per domain. Cache results. Manual override always available.
 
 ## OAuth (imap.ts oauth.ts)
-- XOAUTH2: Gmail + Microsoft; PKCE where supported; refresh flow with onSecretRotated persistence; OAuthRefreshError permanent → AUTH_FAILED status + re-auth UI. (Client IDs are upstream-hosted secrets - Emayler users needing Gmail OAuth must register own developer credentials initially; IMAP app-passwords work for all providers.)
+- XOAUTH2: Gmail + Microsoft; PKCE where supported; refresh flow with onSecretRotated persistence; OAuthRefreshError permanent → AUTH_FAILED status + re-auth UI. (Client IDs are upstream-hosted secrets - OpenMayl users needing Gmail OAuth must register own developer credentials initially; IMAP app-passwords work for all providers.)
 
 ## Differences from upstream (intentional)
 - No R2 blob cache: raw MIME + processed html + body_text live in mail-storage SQLite (message_blobs), with 25MB cache cap per message (MAX_CACHED_MESSAGE_BYTES) respected: larger → store header-only, fetch on open.

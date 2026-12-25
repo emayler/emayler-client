@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ui-visual-check.sh - reusable headless visual-check harness for the Emayler
+# ui-visual-check.sh - reusable headless visual-check harness for the OpenMayl
 # frontend. One command captures a fixed screenshot matrix against the
 # current working tree using the dev server's mock-mail mode; future fix
 # rounds re-run this instead of ad-hoc scripts.

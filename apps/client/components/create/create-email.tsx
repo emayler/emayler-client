@@ -142,7 +142,7 @@ export function CreateEmail({
     const fromEmail = data.fromEmail || aliases?.[0]?.email || userEmail;
 
     const emaylSignature = settings?.settings.emaylSignature
-      ? `<p style="color: #666; font-size: 12px;">Sent via <a href="https://emayler.com" style="color: #0066cc; text-decoration: none;">Emayler</a></p>`
+      ? `<p style="color: #666; font-size: 12px;">Sent via <a href="https://emayler.com/openmayl" style="color: #0066cc; text-decoration: none;">OpenMayl</a></p>`
       : '';
 
     // The account is captured now, at Send: switching mailboxes later cannot redirect it.

@@ -1,4 +1,4 @@
-# Contributing to Emayler
+# Contributing to OpenMayl
 
 Thanks for considering it.
 

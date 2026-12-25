@@ -1,4 +1,4 @@
-# DATA CONTRACTS - Emayler v1
+# DATA CONTRACTS - OpenMayl v1
 
 The binding interface between the React frontend (Workstream A) and the Rust engine (Workstream B).
 Upstream source of truth: apps/server/src/types.ts (ParsedMessageSchema), apps/server/src/lib/thread-list-summary.ts, apps/server/src/lib/driver/types.ts (MailManager + IGetThreadResponse), apps/server/src/lib/schemas.ts (CreateDraftData).
@@ -23,7 +23,7 @@ receivedOn: string          // ISO 8601
 unread: boolean
 body: string                // raw body (text or sanitized html)
 processedHtml: string       // sanitized, inlined-image html ready for render
-blobUrl: string             // upstream field; Emayler: custom scheme URL for message body or ""
+blobUrl: string             // upstream field; OpenMayl: custom scheme URL for message body or ""
 decodedBody?: string        // plain-text fallback
 references?: string, inReplyTo?: string, replyTo?: string, messageId?: string, threadId?: string
 attachments?: { attachmentId, filename, mimeType, size: number, body: string(base64), headers: {name,value}[] }[]
@@ -81,7 +81,7 @@ Mirrors upstream's MailManager interface (apps/server/src/lib/driver/types.ts). 
 ### Folders / labels / categories
 - FOLDERS (upstream lib/utils): inbox, sent, draft, trash, archive, spam, starred.
 - Categories: Important / All Mail / Personal / Promotions / Updates / Unread (searchValue strings preserved for UI compatibility; engine translates `is:xxx` filters to FTS5/SQL).
-- IMAP mapping: folders -> IMAP mailboxes (special-use attrs); "labels" on IMAP = keywords (`\\Flagged`, custom $LabelX) + category metadata local to Emayler.
+- IMAP mapping: folders -> IMAP mailboxes (special-use attrs); "labels" on IMAP = keywords (`\\Flagged`, custom $LabelX) + category metadata local to OpenMayl.
 
 ## IPC (Tauri commands) - v1 surface
 Names mirror tRPC procedure paths so the frontend swap is mechanical:
@@ -112,7 +112,7 @@ CREATE VIRTUAL TABLE message_fts USING fts5(subject, body_text, sender_email, co
 ```
 
 ## Naming/branding
-- All user-facing upstream-brand strings -> "Emayler" via i18n + brand config file (packages/brand).
+- All user-facing upstream-brand strings -> "OpenMayl" via i18n + brand config file (packages/brand).
 - Product links -> emayler.com. Legal/attribution retained in NOTICE.md.
 
 ## Composer sender contract

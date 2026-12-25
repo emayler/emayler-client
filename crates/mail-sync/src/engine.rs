@@ -18,7 +18,7 @@
 //!   folder_sync_state table (migration 0002).
 //! - Messages: one row per (mailbox, uid) location (UNIQUE in schema).
 //!   Upstream dedupes one Message-ID across folders into a single key
-//!   with multiple locations; Emayler stores per-location rows with a
+//!   with multiple locations; OpenMayl stores per-location rows with a
 //!   location-derived id, so duplicates are prevented by the UNIQUE
 //!   constraint plus storage preserving unread/flagged on re-upsert.
 //! - Thread id is mime::thread_key_for: the root (oldest References /
@@ -27,7 +27,7 @@
 //!   therefore land in one thread even when the root is outside the
 //!   synced window.
 //! - Bodies: upstream indexes headers only and fetches raw bodies on
-//!   read. Emayler stores processed_html + body_text at sync time
+//!   read. OpenMayl stores processed_html + body_text at sync time
 //!   (get_thread reads message_blobs), so the engine requests the full
 //!   message (BODY.PEEK[]) and stores the sanitized body. Raw MIME
 //!   above 25 MiB is not cached, mirroring MAX_CACHED_MESSAGE_BYTES.

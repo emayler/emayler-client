@@ -16,7 +16,7 @@ public func emaylMacAction(_ action: Int32, _ sound: Int32, _ start: Int32, _ en
     if action == 0 {
         let context = LAContext()
         guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) else { return 0 }
-        context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Access your mail in Emayler") { ok, _ in finish(ok) }
+        context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Access your mail in OpenMayl") { ok, _ in finish(ok) }
         if semaphore.wait(timeout: .now() + 90) == .timedOut { context.invalidate(); return 0 }
         return result.ok ? 1 : 0
     }
@@ -39,7 +39,7 @@ public func emaylMacAction(_ action: Int32, _ sound: Int32, _ start: Int32, _ en
         let hour = Int32(Calendar.current.component(.hour, from: Date()))
         if start < end ? (hour >= start && hour < end) : (start > end && (hour >= start || hour < end)) { return 0 }
         let content = UNMutableNotificationContent()
-        content.title = "Emayler"
+        content.title = "OpenMayl"
         content.body = action == 3 ? "Notifications are working." : "You have new mail."
         if sound == 1 { content.sound = .default }
         center.add(UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)) { error in finish(error == nil) }

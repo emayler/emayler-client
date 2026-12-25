@@ -96,7 +96,7 @@ export function useOutboxSendNow(accountId: string | null | undefined) {
   });
 }
 
-/** Counts (and resets) scheduled sends that went out after their time while Emayler was closed. */
+/** Counts (and resets) scheduled sends that went out after their time while OpenMayl was closed. */
 export function useOutboxScheduledLate() {
   const trpc = useTRPC();
   return useMutation(trpc.outbox.takeScheduledLate.mutationOptions());

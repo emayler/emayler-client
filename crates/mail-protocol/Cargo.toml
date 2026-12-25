@@ -13,7 +13,7 @@ greenmail = []
 
 [dependencies]
 # IMAP client (async-imap 0.10): tokio runtime, no bundled TLS connector --
-# Emayler drives rustls itself (implicit TLS + STARTTLS upgrade over tokio-rustls).
+# OpenMayl drives rustls itself (implicit TLS + STARTTLS upgrade over tokio-rustls).
 async-imap = { version = "0.10", default-features = false, features = ["runtime-tokio"] }
 # Stream glue for async-imap response streams (try_collect etc.).
 futures = "0.3"

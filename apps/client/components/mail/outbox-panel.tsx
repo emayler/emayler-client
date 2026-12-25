@@ -68,7 +68,7 @@ export function OutboxPanel({ scheduled = false }: { scheduled?: boolean }) {
   const undoSend = useOutboxUndoSend(accountId);
   const sendNow = useOutboxSendNow(accountId);
 
-  // Scheduled sends that went out late (Emayler was closed or asleep at their time) are
+  // Scheduled sends that went out late (OpenMayl was closed or asleep at their time) are
   // announced once; the engine counts them and resets the count when asked.
   const lateNotice = useOutboxScheduledLate();
   const lateAsked = useRef(false);

@@ -140,7 +140,7 @@ pub struct ListedThread {
     /// Thread identifier.
     pub id: String,
     /// Provider history id. Upstream nullable: serializes as `null` when
-    /// the provider has none (always the case for IMAP in Emayler).
+    /// the provider has none (always the case for IMAP in OpenMayl).
     #[serde(default)]
     pub history_id: Option<String>,
     /// Body-free list summary, when available locally. Omitted when None.

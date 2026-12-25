@@ -1,4 +1,4 @@
-//! Core domain types for the Emayler Rust engine.
+//! Core domain types for the OpenMayl Rust engine.
 //!
 //! Pure domain types with no I/O, protocol, or storage dependencies. The JSON
 //! shapes produced by these types match upstream tRPC responses

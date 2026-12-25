@@ -1,4 +1,4 @@
-// Local session for the Emayler desktop client: replaces better-auth with a
+// Local session for the OpenMayl desktop client: replaces better-auth with a
 // profile stored in localStorage ('emayl.profile'). Exports an
 // authClient-compatible surface so existing call sites keep compiling.
 import { type QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';

@@ -7,7 +7,7 @@ export const features = {
   follow: ['Smart follow-ups', 'Prepare a draft after three days without a reply.'],
   promises: ['Commitment tracking', 'Turn promises in Sent into reminders.'],
   lists: ['Smart unsubscribe', 'Find newsletters you rarely read.'],
-  style: ['Personal writing style', 'Use the style you teach Emayler in Smart → Writing style.'],
+  style: ['Personal writing style', 'Use the style you teach OpenMayl in Smart → Writing style.'],
   proof: ['AI proofreading', 'Check your draft manually or pause for review when you press Send.'],
 } as const;
 export type Feature = keyof typeof features;

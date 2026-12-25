@@ -1,7 +1,7 @@
 {
-  "name": "Emayler",
-  "short_name": "Emayler",
-  "description": "Emayler - the open source email app that puts your privacy and safety first.",
+  "name": "OpenMayl",
+  "short_name": "OpenMayl",
+  "description": "OpenMayl - the open source email app that puts your privacy and safety first.",
   "scope": "/",
   "start_url": "/mail/inbox",
   "display": "standalone",

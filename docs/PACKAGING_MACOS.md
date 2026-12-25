@@ -14,7 +14,7 @@ cd apps/client
 cargo tauri build --bundles app
 ```
 
-The app lands in `target/release/bundle/macos/Emayler.app`. It is ad-hoc signed,
+The app lands in `target/release/bundle/macos/OpenMayl.app`. It is ad-hoc signed,
 which is enough for your own Mac. A "skipping app notarization" warning is
 expected. macOS ties saved passwords to the app's signature, so a rebuilt app may
 ask to read them again.
@@ -25,8 +25,8 @@ Run these in the folder with the downloaded files:
 
 ```bash
 shasum -a 256 -c SHA256SUMS
-minisign -Vm Emayler_0.1.0_aarch64.dmg -P RWTzU+1AzB7VbDt+V1/n6jBEZd+SMgTuBK3Isjrex2AlAfUb2PD91yBF
-codesign --verify --deep --strict --verbose=2 Emayler_0.1.0_aarch64.dmg
+minisign -Vm OpenMayl_0.1.1_aarch64.dmg -P RWTzU+1AzB7VbDt+V1/n6jBEZd+SMgTuBK3Isjrex2AlAfUb2PD91yBF
+codesign --verify --deep --strict --verbose=2 OpenMayl_0.1.1_aarch64.dmg
 ```
 
 The same public key is in [`keys/emayl-updates.pub`](../keys/emayl-updates.pub).
@@ -34,7 +34,7 @@ To check the app itself, compare its certificate with
 [`keys/emayl-local-signing.pem`](../keys/emayl-local-signing.pem):
 
 ```bash
-codesign -d -r - /Applications/Emayler.app 2>&1 | grep "certificate leaf"
+codesign -d -r - /Applications/OpenMayl.app 2>&1 | grep "certificate leaf"
 openssl x509 -in keys/emayl-local-signing.pem -noout -fingerprint -sha1
 ```
 
@@ -58,7 +58,7 @@ This proves the download came from us. It does not mean Apple checked it, and
    version. If something is wrong, publish a higher version.
 
 Installed apps read
-`https://github.com/emayler/emayler-client/releases/latest/download/latest.json`,
+`https://github.com/emayler/openmayl/releases/latest/download/latest.json`,
 which only works while the repository is public and a stable release exists. The
 app checks the archive's signature and the signed version before installing.
 

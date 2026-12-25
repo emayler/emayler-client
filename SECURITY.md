@@ -10,9 +10,9 @@ Please open a private security advisory on the repository, or contact security@e
 
 In scope: HTML sanitization bypasses, credential storage/handling, TLS handling, IPC surface abuse, path traversal via attachments, MIME parsing memory safety, sync data corruption.
 
-Out of scope: the user's own mail server security, phishing content that renders as phishing (that's email), upstream dependency CVEs without an exploit path in Emayler.
+Out of scope: the user's own mail server security, phishing content that renders as phishing (that's email), upstream dependency CVEs without an exploit path in OpenMayl.
 
 ## Non-goals we state honestly
 
-- Emayler does not claim end-to-end encryption.
+- OpenMayl does not claim end-to-end encryption.
 - The local SQLite store is not app-level encrypted in v1; the OS account/disk encryption (FileVault/BitLocker/LUKS) applies.

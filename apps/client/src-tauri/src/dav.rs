@@ -257,7 +257,7 @@ pub async fn dav_request(
         .redirect(reqwest::redirect::Policy::none())
         .timeout(Duration::from_secs(60))
         .connect_timeout(Duration::from_secs(15))
-        .user_agent(concat!("Emayler/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("OpenMayl/", env!("CARGO_PKG_VERSION")))
         .build()
         .map_err(|_| OFFLINE)?
         .request(method, url)

@@ -368,7 +368,7 @@ function ReplyComposerBody({
       data.fromEmail || pickFromAddress(original, aliases) || activeConnection.email;
 
     const emaylSignature = settings?.settings.emaylSignature
-      ? `<p style="color: #666; font-size: 12px;">Sent via <a href="https://emayler.com" style="color: #0066cc; text-decoration: none;">Emayler</a></p>`
+      ? `<p style="color: #666; font-size: 12px;">Sent via <a href="https://emayler.com/openmayl" style="color: #0066cc; text-decoration: none;">OpenMayl</a></p>`
       : '';
     const originalDate = original.receivedOn
       ? formatDateTime(original.receivedOn)

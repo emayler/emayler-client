@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Something broken in Emayler
+about: Something broken in OpenMayl
 ---
 **Platform + version:** 
 **What happened:** 

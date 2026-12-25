@@ -162,7 +162,7 @@ pub(super) async fn login(app: &AppHandle, profile: Option<String>) -> Result<Co
     ]);
     if prior.is_none() {
         url.query_pairs_mut()
-            .append_pair("agent_name_hint", "Emayler");
+            .append_pair("agent_name_hint", "OpenMayl");
     }
     let (code, client) =
         oauth::authorize(app, url, listener, &state, Flow::Chatgpt(prior_id)).await?;

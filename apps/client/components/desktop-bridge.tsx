@@ -7,7 +7,7 @@ import { isTauriRuntime } from '@emayl/contract/link';
 
 /**
  * Desktop-only glue between the native shell and the mail UI:
- *  - mailto: links the OS opened with Emayler pre-fill a composer (never sent),
+ *  - mailto: links the OS opened with OpenMayl pre-fill a composer (never sent),
  *  - File > New Message (⌘N) opens a blank composer,
  *  - the Dock badge shows the unread inbox count.
  */

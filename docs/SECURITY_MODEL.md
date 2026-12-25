@@ -1,6 +1,6 @@
 # Security model
 
-Email is hostile input and credentials are the most sensitive data Emayler holds. Changes that touch these areas should follow this document.
+Email is hostile input and credentials are the most sensitive data OpenMayl holds. Changes that touch these areas should follow this document.
 
 ## Threat model
 
@@ -43,7 +43,7 @@ Safe printing (`buildPrintDocument` + `printHtmlDocument`, used by both mail and
 
 ## Credential storage
 
-Emayler keeps account secrets, shared OAuth grants and AI credentials in an encrypted file inside the app-local emayl-vault directory. The Rust process exclusively locks the profile. Each update encrypts the complete snapshot with XChaCha20-Poly1305 and a fresh random nonce. An authenticated header carries the format, key mode and random salt. Writes use a synced temporary file and atomic replacement. Missing keys and invalid authentication tags stop the read.
+OpenMayl keeps account secrets, shared OAuth grants and AI credentials in an encrypted file inside the app-local emayl-vault directory. The Rust process exclusively locks the profile. Each update encrypts the complete snapshot with XChaCha20-Poly1305 and a fresh random nonce. An authenticated header carries the format, key mode and random salt. Writes use a synced temporary file and atomic replacement. Missing keys and invalid authentication tags stop the read.
 
 Automatic unlock uses a random 256-bit device key. Windows protects it with current-user DPAPI. macOS and Linux store it separately in the owner-only profile directory. A process running as that user or someone who obtains both files on Unix could decrypt the vault. Keep the entire directory out of logs, exports and support bundles.
 
@@ -66,7 +66,7 @@ Settings → Privacy can enable a primary password. Argon2id derives the vault k
 
 ## Database
 - SQLite database and its `-wal`/`-shm` sidecars live in the OS app-data directory and are restricted to 0600 (owner read/write) on Unix via Rust; the app-data, database and log directories are 0700, and rolling log files are 0600. Encryption-at-rest NOT claimed in v1 ; OS-level FileVault/BitLocker/LUKS apply. Do NOT claim E2EE.
-- Schema migrations are forward-only. Before migrating, Emayler refuses to open a database whose applied schema version is newer than the build supports (`StorageError::SchemaTooNew`) without modifying or backing it up, and tells the user to upgrade.
+- Schema migrations are forward-only. Before migrating, OpenMayl refuses to open a database whose applied schema version is newer than the build supports (`StorageError::SchemaTooNew`) without modifying or backing it up, and tells the user to upgrade.
 - If opening or migrating the database fails for another reason, startup does not panic or delete data: the database and any `-wal`/`-shm` sidecars are copied beside the originals with a timestamped `.backup-<timestamp>` suffix, and the error plus backup location are logged and reported. A vault initialization failure also exits cleanly with an error instead of panicking, without deleting data.
 
 

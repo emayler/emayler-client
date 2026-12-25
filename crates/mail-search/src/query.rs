@@ -78,7 +78,7 @@ pub enum Atom {
     Bcc(String),
     /// to:me. Upstream LOCAL_LABEL_TERMS maps this to false forever
     /// (self-sent mail is deduplicated into INBOX, so it adds nothing);
-    /// Emayler preserves that semantics in both SQL and evaluation.
+    /// OpenMayl preserves that semantics in both SQL and evaluation.
     ToMe,
     /// Subject contains the value.
     Subject(String),

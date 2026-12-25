@@ -40,7 +40,7 @@ async fn lock_within<T>(
 ) -> SyncResult<tokio::sync::MutexGuard<'static, T>> {
     tokio::time::timeout(wait, mutex.lock())
         .await
-        .map_err(|_| SyncError::Connection("Emayler token cache is busy".into()))
+        .map_err(|_| SyncError::Connection("OpenMayl token cache is busy".into()))
 }
 async fn cache_lock() -> SyncResult<tokio::sync::MutexGuard<'static, HashMap<String, Active>>> {
     lock_within(&CACHE, CACHE_WAIT).await
@@ -195,7 +195,7 @@ pub(crate) async fn access(
     if !g.addresses.contains(&s.imap_username) {
         return Err(SyncError::Auth);
     }
-    let offline = || SyncError::Connection("Emayler token refresh unavailable".into());
+    let offline = || SyncError::Connection("OpenMayl token refresh unavailable".into());
     let response = reqwest::Client::builder()
         .redirect(reqwest::redirect::Policy::none())
         .timeout(Duration::from_secs(20))

@@ -1,5 +1,5 @@
 /**
- * Words that mean "I attached a file", for Emayler's locales. Matched as whole
+ * Words that mean "I attached a file", for OpenMayl's locales. Matched as whole
  * words (Unicode-aware) except for scripts written without spaces.
  */
 const WORDS = [

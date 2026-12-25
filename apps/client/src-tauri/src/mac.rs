@@ -55,7 +55,7 @@ pub fn quiet_hours_active(hour: i32, start: i32, end: i32) -> bool {
 
 const QUIET_START: i32 = 22;
 const QUIET_END: i32 = 8;
-const GENERIC_TITLE: &str = "Emayler";
+const GENERIC_TITLE: &str = "OpenMayl";
 const GENERIC_BODY: &str = "You have new mail.";
 
 /// Notification text for the chosen preview mode. Details are never shown
@@ -129,7 +129,7 @@ fn lock_payload(caller: &str, include_self: bool) -> serde_json::Value {
     }
 }
 
-/// Locks every open Emayler window (Lock now) or all but the caller (after
+/// Locks every open OpenMayl window (Lock now) or all but the caller (after
 /// enabling the lock in Settings). Each window checks the shared lock
 /// setting itself, so this can only lock, never unlock.
 #[tauri::command]
@@ -242,7 +242,7 @@ pub fn export_diagnostics(
         .removal_summary(None)
         .map_err(|_| "Storage unavailable")?;
     let report = serde_json::json!({"version":env!("CARGO_PKG_VERSION"),"platform":std::env::consts::OS,"arch":std::env::consts::ARCH,"accounts":accounts,"drafts":drafts,"outgoing":pending});
-    let file = format!("Emayler-diagnostics-{}.json", uuid::Uuid::new_v4());
+    let file = format!("OpenMayl-diagnostics-{}.json", uuid::Uuid::new_v4());
     let path = window
         .path()
         .download_dir()
@@ -296,7 +296,7 @@ mod tests {
     #[test]
     fn preview_modes_never_leak_more_than_chosen() {
         let mail = one(Some("Ann"), Some("ann@x.com"), Some("Salary\nreview"));
-        let generic = ("Emayler".to_string(), "You have new mail.".to_string());
+        let generic = ("OpenMayl".to_string(), "You have new mail.".to_string());
         assert_eq!(notification_text("hidden", false, &mail), generic);
         assert_eq!(notification_text("", false, &mail), generic);
         assert_eq!(notification_text("bogus", false, &mail), generic);
