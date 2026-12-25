@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 (December 2026)
+
+- The update notice now points to the right place: Settings, About, Updates. Corrected in all 21 languages.
+
 ## 0.1.1 (December 2026)
 
 - The app is now called OpenMayl, so it isn't confused with the Emayler email service. Your accounts, mail and settings stay as they are.

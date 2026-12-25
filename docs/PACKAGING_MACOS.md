@@ -25,8 +25,8 @@ Run these in the folder with the downloaded files:
 
 ```bash
 shasum -a 256 -c SHA256SUMS
-minisign -Vm OpenMayl_0.1.1_aarch64.dmg -P RWTzU+1AzB7VbDt+V1/n6jBEZd+SMgTuBK3Isjrex2AlAfUb2PD91yBF
-codesign --verify --deep --strict --verbose=2 OpenMayl_0.1.1_aarch64.dmg
+minisign -Vm OpenMayl_0.1.2_aarch64.dmg -P RWTzU+1AzB7VbDt+V1/n6jBEZd+SMgTuBK3Isjrex2AlAfUb2PD91yBF
+codesign --verify --deep --strict --verbose=2 OpenMayl_0.1.2_aarch64.dmg
 ```
 
 The same public key is in [`keys/emayl-updates.pub`](../keys/emayl-updates.pub).
